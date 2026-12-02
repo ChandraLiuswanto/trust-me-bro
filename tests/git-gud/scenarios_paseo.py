@@ -190,6 +190,6 @@ STAGE_GOALS = {
   "beads": "Read beads.md: create beads, dispatch lanes",
   "implement": "Read beads.md, workers.md: implementation until done-check passes",
   "final-review": "Read final-review.md: final review",
-  "finish": "Finish",
+  "finish": "Read finish.md: finish, integration menu, wait",
  },
 }

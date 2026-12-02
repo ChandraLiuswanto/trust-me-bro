@@ -8,7 +8,10 @@ The model gets a `read` tool that serves files from <skill-dir> (and the two sib
 Each reply is a short tool loop; the transcript (reads + final answer) goes to out/<arm>/<id>.<model>.<rep>.json.
 Then an LLM judge scores the final answer against the scenario rubric (out/<arm>/judged.json).
 The "update_plan step in progress" line uses STAGE_GOALS["split"] when <skill-dir> has sub-files, else ["control"].
-Control arm for an edit: git show HEAD:skills-orca/git-gud/SKILL.md > out/control-skill/SKILL.md (plus sub-files).
+brainstorming is the arm-appropriate copy: skills/brainstorming/SKILL.md when <skill-dir> has spec.md, else the frozen
+fixtures/superpowers-brainstorming.md (the baseline the old git-gud ran with).
+Control arm for an edit: git show main:skills-orca/git-gud/<file> > out/control-skill/<file> (SKILL.md plus sub-files),
+and give it a fresh arm name, because results are cached per arm.
 PI_AGENTS_FILE=<path> overrides the pi-agents SKILL.md (default: the main checkout's).
 Pass rule used so far: candidate total >= control total. Read every FAIL reason by hand.
 """
@@ -27,7 +30,11 @@ CFG = json.load(open(HOME / ".pi/agent/models.json"))["providers"]["fedora"]
 PI_AGENTS = pathlib.Path(os.environ["PI_AGENTS_FILE"]) if os.environ.get("PI_AGENTS_FILE") else HOME / f"trust-me-bro/skills-{HOSTSEL}/pi-agents/SKILL.md"
 PASEO_REF = HOME / ".agents/skills/paseo/SKILL.md"
 HOSTNAME = "Paseo" if HOSTSEL == "paseo" else "Orca"
-BRAINSTORM = HOME / ".pi/agent/git/github.com/obra/superpowers/skills/brainstorming/SKILL.md"
+FIXTURE_BRAINSTORM = HERE / "fixtures/superpowers-brainstorming.md"
+
+def brainstorm_file(skill_dir):
+    # Old git-gud (no spec.md) ran with superpowers brainstorming; keep that baseline frozen.
+    return HERE.parent.parent / "skills/brainstorming/SKILL.md" if (skill_dir / "spec.md").exists() else FIXTURE_BRAINSTORM
 VIRT = "/skills/git-gud"  # path the model sees for the skill under test
 TOOLS = [{"type": "function", "function": {
     "name": "read", "description": "Read a file (skill files only in this session).",
@@ -59,7 +66,7 @@ def build_system(skill_dir):
     listing = f"\nFiles in {VIRT}/: SKILL.md" + "".join(f", {f}" for f in files) if files else ""
     parts = [("git-gud", f"{VIRT}/SKILL.md", strip_fm((skill_dir / "SKILL.md").read_text()) + listing),
              ("pi-agents", "/skills/pi-agents/SKILL.md", strip_fm(PI_AGENTS.read_text())),
-             ("brainstorming", "/skills/brainstorming/SKILL.md", strip_fm(BRAINSTORM.read_text()))]
+             ("brainstorming", "/skills/brainstorming/SKILL.md", strip_fm(brainstorm_file(skill_dir).read_text()))]
     return (f"You are Pi, a coding agent running inside {HOSTNAME}. You have loaded these skills and follow them. "
             "Relative file references in a skill resolve against that skill's directory.\n\n" +
             "\n\n".join(f'<skill name="{n}" location="{loc}">\n{body}\n</skill>' for n, loc, body in parts))
@@ -70,7 +77,7 @@ def serve(path, skill_dir):
     if "pi-agents" in path and name == "SKILL.md":
         return strip_fm(PI_AGENTS.read_text())
     if "brainstorming" in path and name == "SKILL.md":
-        return strip_fm(BRAINSTORM.read_text())
+        return strip_fm(brainstorm_file(skill_dir).read_text())
     if "paseo" in path and name == "SKILL.md" and "git-gud" not in path:
         return strip_fm(PASEO_REF.read_text())
     f = skill_dir / name

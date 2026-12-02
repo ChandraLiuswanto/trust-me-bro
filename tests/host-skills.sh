@@ -8,7 +8,7 @@ ASSERT=${1:-}
 PASEO_ONLY=(paseo/pi-agents paseo/git-gud skill:paseo)
 ORCA_ONLY=(orca/pi-agents orca/git-gud skill:orca-cli skill:orca-computer-use)
 NEVER=(skill:orchestration)
-SHARED=(skill:web-scraping skill:writing-like-a-human)
+SHARED=(skill:web-scraping skill:writing-like-a-human skill:brainstorming skill:systematic-debugging skill:verification-before-completion)
 fail=0
 
 skills_for() { # $1 = label, rest = env assignments
