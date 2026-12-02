@@ -1,6 +1,6 @@
 # Standalone Git-Gud Design
 
-**Status:** Approved (since 2026-12-02 16:57 WIB)
+**Status:** Done (since 2026-12-02 19:49 WIB); superpowers uninstall runs after a local merge
 
 ## Why
 
@@ -114,3 +114,4 @@ The user asked for this override for this run only. It does not change the routi
 - 2026-12-02 16:56 WIB: Revised: user override, fresh Opus high + Astra high panel for plan review and final gate
 - 2026-12-02 16:56 WIB: Waiting approval
 - 2026-12-02 16:57 WIB: Approved
+- 2026-12-02 19:49 WIB: Done: implemented, final review PASS (Opus + Astra), scenarios orca 211/216 vs 204/216 control, paseo 197/200 vs 195/200; uninstall pending merge
