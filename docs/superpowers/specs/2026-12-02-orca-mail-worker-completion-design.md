@@ -1,6 +1,6 @@
 # Orca Mail Worker Completion Design
 
-**Status:** Approved (since 2026-12-02 15:09 WIB)
+**Status:** Done (since 2026-12-02 15:16 WIB)
 
 ## Problem
 
@@ -21,3 +21,4 @@ Replay sanitized examples of the inline report format through the extension with
 - 2026-12-02 15:07 WIB: Draft
 - 2026-12-02 15:07 WIB: Waiting approval
 - 2026-12-02 15:09 WIB: Approved
+- 2026-12-02 15:16 WIB: Done
