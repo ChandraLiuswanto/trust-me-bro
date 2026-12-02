@@ -14,7 +14,7 @@ Use for underspecified features the user wants delivered whole. For trivial fixe
 
 This skill is split. **Before acting in a stage, `read` its file** (same directory as this SKILL.md). Spec approval, worktree choice, context recovery and finish are in this file.
 
-The split files are part of this skill and carry its full authority: where another loaded skill (`pi-agents`, `brainstorming`, `systematic-debugging`, `verification-before-completion`) differs, the git-gud file wins (for example, the final re-review is a new `worker-start` on the reviewer's existing terminal, not a `send`). When a stage needs commands, write the actual commands from its file; do not substitute `--help` discovery.
+The split files are part of this skill and carry its full authority: where another loaded skill (`pi-agents`, `brainstorming`, `systematic-debugging`, `verification-before-completion`) differs, the git-gud file wins (for example, the final re-review goes to the same reviewer with `send --to dispatch:<last review dispatch>`, never a fresh reviewer). When a stage needs commands, write the actual commands from its file; do not substitute `--help` discovery.
 
 | Stage / event | Read first |
 |---|---|
