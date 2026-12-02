@@ -16,7 +16,7 @@
 
 ## Global Constraints
 
-- No string `superpowers:` anywhere under `skills/`, `skills-orca/`, `skills-paseo/` or `docs/superpowers/plans/` when all tasks land. Cross-references use trust-me-bro names (`brainstorming`, `systematic-debugging`, `verification-before-completion`, `ponytail-review`, git-gud file names).
+- No string `superpowers[:]` (regex) anywhere under `skills/`, `skills-orca/`, `skills-paseo/` or `docs/superpowers/plans/` when all tasks land. Cross-references use trust-me-bro names (`brainstorming`, `systematic-debugging`, `verification-before-completion`, `ponytail-review`, git-gud file names).
 - `docs/superpowers/` keeps its name; spec path `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, plan path `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`.
 - Every carried-over skill is a SKILL.md only: no supporting files, no scripts. Leave out the visual companion, builder check, spikes, execution-approach choice, discard option, per-task reviewers and worktree creation.
 - House style: plain language, short sentences, the reader's terms, no "your human partner" (say "the user").
@@ -41,14 +41,14 @@ Tasks 1–5 write disjoint files and run in parallel. Task 6 runs after Tasks 1�
 
 | Changed | Dependents found (file:line) | Handling |
 |---|---|---|
-| `superpowers:brainstorming` sub-skill | `skills-orca/git-gud/SKILL.md:69`, `skills-paseo/git-gud/SKILL.md:68` | Task 2 points at `spec.md` (Task 1) |
+| superpowers brainstorming sub-skill | `skills-orca/git-gud/SKILL.md:69`, `skills-paseo/git-gud/SKILL.md:68` | Task 2 points at `spec.md` (Task 1) |
 | brainstorming overrides | `skills-orca/git-gud/SKILL.md:71` ("This overrides brainstorming's…"), `:97` excuse row; `skills-paseo/git-gud/SKILL.md:70`, `:74` | Task 2 removes the override sentence and the excuse row; gate rules stay |
 | precedence clause | `skills-{orca,paseo}/git-gud/SKILL.md:17` | Task 2 rewords |
-| `superpowers:finishing-a-development-branch` | `skills-orca/git-gud/SKILL.md:121`, `skills-paseo/git-gud/SKILL.md:96` | Task 2 points at `finish.md` (Task 1) |
+| superpowers finishing sub-skill | `skills-orca/git-gud/SKILL.md:121`, `skills-paseo/git-gud/SKILL.md:96` | Task 2 points at `finish.md` (Task 1) |
 | file table / `update_plan` example | `skills-{orca,paseo}/git-gud/SKILL.md:19-29` | Task 2 adds `spec.md`, `finish.md` |
 | `update_plan` finish goal mirrored in harness | `tests/git-gud/scenarios.py:202-208` `STAGE_GOALS["split"]["finish"]`, `tests/git-gud/scenarios_paseo.py:188-194` | Task 5 sets it to the exact string Task 2 produces |
-| `superpowers:writing-plans` | `skills-{orca,paseo}/git-gud/plan-review.md:7` | Task 1 |
-| `superpowers:subagent-driven-development` | `skills-{orca,paseo}/git-gud/beads.md:25` | Task 2 |
+| superpowers writing-plans sub-skill | `skills-{orca,paseo}/git-gud/plan-review.md:7` | Task 1 |
+| superpowers SDD sub-skill | `skills-{orca,paseo}/git-gud/beads.md:25` | Task 2 |
 | harness reads superpowers brainstorming | `tests/git-gud/run.py:30` (`BRAINSTORM`), `:62` (`build_system`), `:73` (`serve`) | Task 5 |
 | shared skills list | `tests/host-skills.sh:11` `SHARED` | Task 5 |
 | README requirements/install/credits | `README.md:145-147`, `:155`, `:164-165`, Skills table `:51-56` | Task 4 |
@@ -80,7 +80,7 @@ Tasks 1–5 write disjoint files and run in parallel. Task 6 runs after Tasks 1�
 
 - [ ] **Step 1: Failing check**
 
-Run: `cd $P && for h in orca paseo; do test -f skills-$h/git-gud/spec.md && test -f skills-$h/git-gud/finish.md; done; rg -c 'superpowers:' skills-orca/git-gud/plan-review.md`
+Run: `cd $P && for h in orca paseo; do test -f skills-$h/git-gud/spec.md && test -f skills-$h/git-gud/finish.md; done; rg -c 'superpowers[:]' skills-orca/git-gud/plan-review.md`
 Expected: test fails; rg prints `1`.
 
 - [ ] **Step 2: Write `spec.md`** (distil `$SP/brainstorming/SKILL.md` sections "First: What Do You Actually Know?", "Look Before You Ask", "Your First Message", "The Conversation", "Play It Back", "Size the Work", "The Written Design", "Red Flags"). Target ≤ 6 KB. Opens with "Read at stage 1, before the first question. The spec gate (status header, `lgtm`, where the file lives before approval) is in SKILL.md section 1 and wins over anything here." Must cover: check what is already known and read the referenced code first; one question at a time in the user's terms; lay out 2–3 approaches with a recommendation; what the spec covers (intent and why, goals/non-goals, constraints, chosen approach, decided how, what is left to the builder, success criteria, edge cases); a self-review (placeholders, contradictions, ambiguity, scope) fixed inline. Must not contain: builder check, independent spec reviewers, visual companion, spikes, "commit the spec", any instruction about when to write the file.
@@ -97,7 +97,7 @@ Expected: test fails; rg prints `1`.
 
 - [ ] **Step 5: Copy to Paseo and verify**
 
-Run: `cd $P && cp skills-orca/git-gud/{spec,finish,plan-review}.md skills-paseo/git-gud/ && for f in spec finish plan-review; do cmp skills-orca/git-gud/$f.md skills-paseo/git-gud/$f.md; done; rg -n 'superpowers:|visual companion|builder check|[Dd]iscard|subagent' skills-*/git-gud/{spec,finish,plan-review}.md; wc -c skills-orca/git-gud/{spec,finish,plan-review}.md; rg -n 'Interfaces|Global Constraints|Review Focus|docs/superpowers/plans/' skills-orca/git-gud/plan-review.md; rg -n 'detached|merged result' skills-orca/git-gud/finish.md`
+Run: `cd $P && cp skills-orca/git-gud/{spec,finish,plan-review}.md skills-paseo/git-gud/ && for f in spec finish plan-review; do cmp skills-orca/git-gud/$f.md skills-paseo/git-gud/$f.md; done; rg -n 'superpowers[:]|visual companion|builder check|[Dd]iscard|subagent' skills-*/git-gud/{spec,finish,plan-review}.md; wc -c skills-orca/git-gud/{spec,finish,plan-review}.md; rg -n 'Interfaces|Global Constraints|Review Focus|docs/superpowers/plans/' skills-orca/git-gud/plan-review.md; rg -n 'detached|merged result' skills-orca/git-gud/finish.md`
 Expected: no `cmp` output; first rg prints nothing; spec.md ≤ ~6000 B, finish.md ≤ ~4000 B; the last two rg calls each print matches.
 
 - [ ] **Step 6: Commit** `git add skills-orca/git-gud/{spec,finish,plan-review}.md skills-paseo/git-gud/{spec,finish,plan-review}.md && git commit -m "git-gud: inline spec, plan and finish rules"`
@@ -116,18 +116,18 @@ Expected: no `cmp` output; first rg prints nothing; spec.md ≤ ~6000 B, finish.
   - Line 17: replace "where they differ from `pi-agents`, brainstorming or another sub-skill's defaults" with "where another loaded skill (`pi-agents`, `brainstorming`, `systematic-debugging`, `verification-before-completion`) differs, the git-gud file wins"; keep the rest of the line.
   - File table: row 1 becomes `| 1. Spec and approval; picking the worktree | \`spec.md\` and this file |`; row 5 becomes `| 5. Finish and cleanup | \`finish.md\`, this file and \`beads.md\` |`.
   - `update_plan` example (line 29): replace `"Finish"` with `"Read finish.md: finish, integration menu, wait"`.
-  - Section 1 first paragraph: replace the `REQUIRED SUB-SKILL: superpowers:brainstorming.` sentence with "Read `spec.md` and follow it through the self-review, with requirements, success criteria and edge cases."; keep "do not add independent spec-hardening reviewers".
+  - Section 1 first paragraph: replace the `REQUIRED SUB-SKILL:` sentence naming brainstorming with "Read `spec.md` and follow it through the self-review, with requirements, success criteria and edge cases."; keep "do not add independent spec-hardening reviewers".
   - Orca: delete the sentence "This overrides brainstorming's \"commit the spec\" step: the commit happens only after approval, in the pipeline worktree." and replace it with "The commit happens only after approval, in the pipeline worktree."; delete the excuse row starting `| "Brainstorming requires a committed spec`.
   - Paseo: replace "This overrides brainstorming's \"write the spec to `docs/superpowers/specs/` and commit it\" step and the Pipeline Worktree ordering: the spec file is written only after approval." with "This overrides the Pipeline Worktree ordering: the spec file is written only after approval."; delete the excuse row starting `| "Brainstorming requires a committed spec`.
-  - Section 5: replace the `REQUIRED SUB-SKILL: superpowers:finishing-a-development-branch.` sentence with "Read `finish.md`: verify tests, detect the environment and confirm the base branch."; keep the rest of the paragraph (STOP, push only on command, approval does not authorize integration).
+  - Section 5: replace the `REQUIRED SUB-SKILL:` sentence naming finishing-a-development-branch with "Read `finish.md`: verify tests, detect the environment and confirm the base branch."; keep the rest of the paragraph (STOP, push only on command, approval does not authorize integration).
 
-- [ ] **Step 3: beads.md (both hosts)**: replace the opening of line 25 "Use superpowers:subagent-driven-development for implementation discipline, but override its fresh-agent and per-bead two-stage review defaults: reuse owners and **do not launch per-bead reviewers**." with "Reuse owners and **do not launch per-bead reviewers**." (keep the rest of the line). Add these bullets to the worker-prompt list:
+- [ ] **Step 3: beads.md (both hosts)**: replace the opening of line 25 the sentence that names the subagent-driven-development skill and ends "reuse owners and **do not launch per-bead reviewers**." with "Reuse owners and **do not launch per-bead reviewers**." (keep the rest of the line). Add these bullets to the worker-prompt list:
   - "Give the worker the bead's full task text from the plan (with Global Constraints and its Interfaces), not a pointer to go read the plan."
   - "Do the bead yourself: never start helpers, other workers or reviewers. Review comes only from the coordinator's final review."
   - "When the task is unclear or blocked, report `NEEDS_CONTEXT` or `BLOCKED` with the exact question instead of guessing."
   - Replace "Follow TDD." with "Follow TDD: write the failing test, watch it fail, write the minimal code, watch it pass."
 
-- [ ] **Step 4: Verify** `cd $P && rg -n 'superpowers:|Brainstorming requires' skills-{orca,paseo}/git-gud/{SKILL,beads}.md; rg -n 'spec\.md|finish\.md' skills-{orca,paseo}/git-gud/SKILL.md; rg -n 'BLOCKED|never start helpers' skills-{orca,paseo}/git-gud/beads.md; rg -n 'Nothing is created before approval|written only after approval' skills-paseo/git-gud/SKILL.md; rg -n 'loaded skill' skills-{orca,paseo}/git-gud/SKILL.md`
+- [ ] **Step 4: Verify** `cd $P && rg -n 'superpowers[:]|Brainstorming requires' skills-{orca,paseo}/git-gud/{SKILL,beads}.md; rg -n 'spec\.md|finish\.md' skills-{orca,paseo}/git-gud/SKILL.md; rg -n 'BLOCKED|never start helpers' skills-{orca,paseo}/git-gud/beads.md; rg -n 'Nothing is created before approval|written only after approval' skills-paseo/git-gud/SKILL.md; rg -n 'loaded skill' skills-{orca,paseo}/git-gud/SKILL.md`
 Expected: first rg empty; each other rg prints matches in every listed file.
 
 - [ ] **Step 5: Commit** `git add skills-{orca,paseo}/git-gud/{SKILL,beads}.md && git commit -m "git-gud: drop superpowers sub-skills"`
@@ -144,7 +144,7 @@ Expected: first rg empty; each other rg prints matches in every listed file.
 
 - [ ] **Step 2: `brainstorming`** (rewrite `$SP/brainstorming/SKILL.md`, target ≤ 8 KB). Front matter `name: brainstorming`, description "Use before creative work the user wants to shape with you — a feature, component or behaviour change — to agree a design before anything gets built." Body: what is already known, look before asking, one question at a time, approaches with a recommendation, play it back, size the work, the written design (same contents list as `spec.md`), red flags. Spec file: `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` with a `**Status:**` line under the title and a `## Status History` section (timestamps from `date '+%Y-%m-%d %H:%M %Z'`), reviewed in chat. Outside git-gud: write the file at the review step and commit it after the user approves. A short paragraph: "When git-gud is running, follow git-gud's spec gate instead (Orca writes the spec uncommitted before `lgtm`; Paseo writes no file until after `lgtm`)." Final step: offer git-gud for autonomous delivery, or write the plan inline using a short "Plan rules" section in this file (header with goal and spec link, file map, bite-sized TDD tasks with exact paths, real code and commands, no placeholders, self-review, save to `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`). No visual companion, builder check, spikes or subagents.
 
-- [ ] **Step 3: `systematic-debugging`**: copy `$SP/systematic-debugging/SKILL.md` and edit only: line 112's pointer becomes one inline paragraph on root-cause tracing (walk back up the call chain from the symptom to the original trigger; fix at the source, not where it surfaced); line 177's `superpowers:test-driven-development` becomes a pointer to a new short section "## Red-green test first" (failing test that reproduces the bug, watch it fail for the expected reason, minimal fix, watch it pass, run the full suite); line 189's `superpowers:verification-before-completion` becomes `verification-before-completion`; delete the "## Supporting Techniques" section and any other reference to `root-cause-tracing.md`, `defense-in-depth.md`, `condition-based-waiting.md`, `find-polluter.sh`; "your human partner" → "the user". Everything else stays verbatim.
+- [ ] **Step 3: `systematic-debugging`**: copy `$SP/systematic-debugging/SKILL.md` and edit only: line 112's pointer becomes one inline paragraph on root-cause tracing (walk back up the call chain from the symptom to the original trigger; fix at the source, not where it surfaced); line 177's TDD skill reference becomes a pointer to a new short section "## Red-green test first" (failing test that reproduces the bug, watch it fail for the expected reason, minimal fix, watch it pass, run the full suite); line 189's verification skill reference becomes `verification-before-completion`; delete the "## Supporting Techniques" section and any other reference to `root-cause-tracing.md`, `defense-in-depth.md`, `condition-based-waiting.md`, `find-polluter.sh`; "your human partner" → "the user". Everything else stays verbatim.
 
 - [ ] **Step 4: `verification-before-completion`** (condense `$SP/verification-before-completion/SKILL.md`, target ≤ 2.5 KB): iron law ("no completion claim without fresh verification evidence"), the gate function (identify the command, run it fully, read output and exit code, then claim), common failures and red flags in one short table, plus git-gud examples: the bead done-check `bd list -l "$L" --all -n 0 --json` (every bead `closed`) and the full suite before the integration menu.
 
@@ -159,7 +159,7 @@ Expected: first rg empty; each dir lists only `SKILL.md` with `name:` matching; 
 
 **Interfaces:** Consumes the file paths in the File Map (Tasks 1, 3, 5). Produces nothing.
 
-- [ ] **Step 1: Failing check** `cd $P && test -f THIRD_PARTY_NOTICES.md; rg -c 'superpowers:' docs/superpowers/plans` → Expected: test fails; 4 files counted.
+- [ ] **Step 1: Failing check** `cd $P && test -f THIRD_PARTY_NOTICES.md; rg -c 'superpowers[:]' docs/superpowers/plans` → Expected: test fails; 4 files counted.
 
 - [ ] **Step 2: `THIRD_PARTY_NOTICES.md`**: heading "obra/superpowers", source URL `https://github.com/obra/superpowers` at commit `22f0b46`, the list of derived files (`skills/brainstorming/SKILL.md`, `skills/systematic-debugging/SKILL.md`, `skills/verification-before-completion/SKILL.md`, `skills-{orca,paseo}/git-gud/{spec,finish,plan-review,beads}.md`, `tests/git-gud/fixtures/superpowers-brainstorming.md`), then the full text of `/home/chandraliuswanto/.pi/agent/git/github.com/obra/superpowers/LICENSE` verbatim.
 
@@ -167,7 +167,7 @@ Expected: first rg empty; each dir lists only `SKILL.md` with `name:` matching; 
 
 - [ ] **Step 4: Plan headers**: in each of the 4 plans replace line 3 with exactly `> Historical plan, already executed. superpowers is no longer installed; run new work through git-gud.`
 
-- [ ] **Step 5: Verify** `cd $P && rg -n 'superpowers:' docs/superpowers/plans; rg -n 'obra/superpowers' README.md; rg -c 'Permission is hereby granted' THIRD_PARTY_NOTICES.md; for f in 2026-11-21-big-brain-init 2026-11-21-big-brain 2026-11-22-big-brain-folders 2026-12-02-orca-mail-worker-completion; do sed -n 3p docs/superpowers/plans/$f.md; done`
+- [ ] **Step 5: Verify** `cd $P && rg -n 'superpowers[:]' docs/superpowers/plans; rg -n 'obra/superpowers' README.md; rg -c 'Permission is hereby granted' THIRD_PARTY_NOTICES.md; for f in 2026-11-21-big-brain-init 2026-11-21-big-brain 2026-11-22-big-brain-folders 2026-12-02-orca-mail-worker-completion; do sed -n 3p docs/superpowers/plans/$f.md; done`
 Expected: first rg empty (this plan file does not contain that string either); README rg shows only the Credits line; count `1`; four identical historical header lines.
 
 - [ ] **Step 6: Commit** `git add THIRD_PARTY_NOTICES.md README.md docs/superpowers/plans/2026-11-21-big-brain-init.md docs/superpowers/plans/2026-11-21-big-brain.md docs/superpowers/plans/2026-11-22-big-brain-folders.md docs/superpowers/plans/2026-12-02-orca-mail-worker-completion.md && git commit -m "docs: superpowers notice, README and historical plan headers"`
@@ -223,7 +223,7 @@ Expected: `cmp` silent, rg empty, no syntax errors.
 ### Task 6 (coordinator, after Tasks 1–5 and the final review): suite, finish, uninstall, rollback
 
 - [ ] **Step 1: Pre-uninstall checks**
-  - `cd $P && rg -n 'superpowers:' skills skills-orca skills-paseo docs/superpowers/plans` → empty; `rg -n 'obra/superpowers' tests` → empty.
+  - `cd $P && rg -n 'superpowers[:]' skills skills-orca skills-paseo docs/superpowers/plans` → empty; `rg -n 'obra/superpowers' tests` → empty.
   - `node --test tests/*.test.ts` → all pass; `bash tests/host-skills.sh --assert` → `PASS`.
   - Scenario suite, both hosts, fresh arms. Control dirs: `mkdir -p tests/git-gud/out/control-standalone-<h>-skill && for f in $(git ls-tree --name-only main skills-<h>/git-gud/); do git show main:$f > tests/git-gud/out/control-standalone-<h>-skill/$(basename $f); done`. Run `python3 tests/git-gud/run.py control-standalone-<h> tests/git-gud/out/control-standalone-<h>-skill --host=<h>` and `python3 tests/git-gud/run.py gg-standalone-<h> skills-<h>/git-gud --host=<h>` for `h` in `orca`, `paseo` (`PI_AGENTS_FILE=$P/skills-<h>/pi-agents/SKILL.md`). Pass: candidate TOTAL ≥ control TOTAL per host; read every FAIL `why` in `out/<arm>/judged.json`.
 **Ordering (my call):** Pi loads trust-me-bro from the main checkout (`../../trust-me-bro` in settings.json), so the new skills only go live once this branch is on `main`. Steps 2–3 therefore run only after the user picks **merge locally** from the integration menu and the merged suite is green. If the user picks PR or keep, report that the uninstall is pending until the branch lands on `main`, and stop.
