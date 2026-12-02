@@ -4,7 +4,32 @@ Read when starting stage 2, right after the spec is approved and committed.
 
 ## 2. Plan and One Review
 
-**REQUIRED SUB-SKILL: superpowers:writing-plans.** Write a separate implementation plan linking to the approved spec, then perform its self-review.
+Write a separate implementation plan, saved to `docs/superpowers/plans/YYYY-MM-DD-<topic>.md` and linking to the approved spec. Assume the builder is skilled but knows nothing about this codebase and sees only its own task.
+
+**Header:** goal (one sentence), architecture (2–3 sentences), tech stack, and the spec path.
+
+**`## Global Constraints`:** the spec's project-wide rules (versions, naming, exact values, forbidden patterns), copied verbatim. A builder sees only its own task, so a rule that lives only in the spec is a rule it never sees.
+
+**File map before tasks:** every file to create or modify and what it is responsible for. Files that change together live together; follow the codebase's existing patterns.
+
+**Tasks:** bite-sized, each with exact file paths and its own **Interfaces** block:
+
+- **Consumes:** what it uses from earlier tasks, with exact names and types.
+- **Produces:** what later tasks rely on, with exact names, signatures and types.
+
+Each task follows TDD in 2–5 minute steps: write the failing test, run it and see it fail, write the minimal code, run it and see it pass, commit. Steps carry real code and exact commands with expected output. No placeholders: no "TBD", "add error handling", "similar to Task N" or a step that says what to do without showing how.
+
+**`## Review Focus`:** the likeliest failure inputs that tests do not cover yet (empty input, boundaries, malformed data, concurrency, partial failure). Each one gets a test added to the task that owns that code.
+
+**Self-review**, fixed inline before the reviewer runs:
+
+1. **Spec coverage:** every spec requirement maps to a task.
+2. **Placeholder and step scan:** every step lets the builder write exactly one reasonable thing; a line that decides nothing is a gap.
+3. **Name and type consistency:** names, signatures and types match across tasks and their Interfaces.
+4. **Review Focus coverage:** each listed input has a test in its owning task.
+5. **Proportion:** the plan's size fits the work; cut steps nobody needs.
+
+No execution-approach handoff: git-gud always continues to beads.
 
 The plan MUST contain a `## Blast Radius` section, built from repository evidence (grep/LSP for callers, importers, subclasses, serializers, API clients, migrations, config, tests) before tasks are written. One row per changed symbol, schema, route, config key or shared file:
 
