@@ -25,7 +25,7 @@ Never use `--deps "blocks:A"`: that direction is reversed; the typed dependency 
 Reuse owners and **do not launch per-bead reviewers**. Dispatch independent ready lanes concurrently; blocked chains advance as blockers close. Each worker prompt requires:
 
 - Check live task ownership and dependencies. The actor ID is the worker's handle: the `terminal` field of the `worker-start` JSON (`structworker_…`, stable across follow-ups), `$ORCA_TERMINAL_HANDLE` inside the worker. The coordinator assigns with `bd update "$ID" --assignee "<handle>"`. The worker takes only assigned ready work: `bd ready --assignee "$ORCA_TERMINAL_HANDLE" --json` lists it. Then claim one ID with `bd --actor "$ORCA_TERMINAL_HANDLE" update "$ID" --claim --json`. `ready --claim` cannot be combined with `--assignee`. If nothing is ready, wait; never take another owner's fix or bypass blockers.
-- Give the worker the bead's full task text from the plan (with Global Constraints and its Interfaces), not a pointer to go read the plan.
+- (Coordinator) Paste the bead's full task text from the plan into the prompt (with Global Constraints and its Interfaces), not a pointer to go read the plan.
 - Do the bead yourself: never start helpers, other workers or reviewers. Review comes only from the coordinator's final review.
 - When the task is unclear or blocked, report `NEEDS_CONTEXT` or `BLOCKED` with the exact question instead of guessing.
 - Follow TDD: write the failing test, watch it fail, write the minimal code, watch it pass. Run task tests and commit each bead separately once green. Per-task commits remain the history; never squash them during autopilot.
