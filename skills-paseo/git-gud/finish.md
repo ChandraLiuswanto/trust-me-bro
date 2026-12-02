@@ -18,7 +18,7 @@ git symbolic-ref -q HEAD   # fails on a detached HEAD
 
 ## 3. Find the Base Branch
 
-Use the base branch recorded when the pipeline worktree was created. Ask the user only if it is unknown. Merging into the wrong base is expensive to undo.
+Use the base branch the pipeline worktree was created from (the default branch, unless the user named another). Ask the user only if it is unknown. Merging into the wrong base is expensive to undo.
 
 ## 4. Present the Menu
 
