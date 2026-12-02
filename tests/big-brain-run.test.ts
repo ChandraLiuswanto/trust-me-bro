@@ -103,6 +103,27 @@ test("prompt: no-history rule, folder types, index cap and size", async () => {
   for (const w of ["overview.md", "pages per wiki", "MAX_PAGES"]) assert.ok(!p.includes(w), w);
 });
 
+test("prompt: actionable memory guidance is project-only", async () => {
+  const withWiki = await setup();
+  const withoutWiki = await setup({ wiki: false });
+  await withWiki.run();
+  await withoutWiki.run();
+  const a = withWiki.calls[0].prompt;
+  const b = withoutWiki.calls[0].prompt;
+  for (const term of ["Trigger:", "Action:", "Evidence:", "searchable trigger"]) {
+    assert.ok(a.includes(term), term);
+    assert.ok(!b.includes(term), term);
+  }
+  assert.match(b, /There is no project wiki for this session\. Write only global pages\./);
+  const globalBlock = (p: string) => p.slice(p.indexOf("Global wiki (staging copy):"), p.indexOf("lesson = techniques and gotchas that apply across projects).") + "lesson = techniques and gotchas that apply across projects).".length)
+    .replace(/^Global wiki \(staging copy\): .*\/$/m, "Global wiki (staging copy): <stage>/");
+  const expected = `Global wiki (staging copy): <stage>/
+  Chandra's preferences and corrections; machine/environment facts; lessons that apply across projects.
+  One folder per type: preference/<slug>.md, environment/<slug>.md, lesson/<slug>.md (preference = how Chandra wants things done, environment = this machine and its tools, lesson = techniques and gotchas that apply across projects).`;
+  assert.equal(globalBlock(a), expected);
+  assert.equal(globalBlock(b), expected);
+});
+
 test("fresh empty global wiki, child writes nothing → no commit, marker advanced", async () => {
   const t = await setup();
   await t.run();

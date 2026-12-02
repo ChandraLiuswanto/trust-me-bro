@@ -121,12 +121,13 @@ function buildPrompt(o: {
 }): string {
   const project = o.project
     ? `Project wiki (staging copy): ${o.project}/
-  What a future session in this project needs and can't read from the code. One folder per type:
-  | Type | Holds |
-  | gotcha | Known failures and traps: what breaks, why, and how to avoid it |
-  | fact | True but not in the code: domain rules, deploy and ops order, where things live |
-  | decision | Only a choice that no spec or doc records, always with the reason and what was ruled out |
-  Write a decision only when no spec or doc records it: first check the repo's docs/ (e.g. \`docs/superpowers/specs/\`) and README; if one covers it, write nothing, or at most a fact line pointing to it.
+  Default to saving nothing in the project wiki. Save or update a note only if it would change what a future agent does in this repo and has all three:
+  - Trigger: name the project area and when the note matters.
+  - Action: say what to do or check differently.
+  - Evidence: cite a source or test when available, or concrete session evidence, and retain the session citation required below.
+  Use one folder per type: gotcha for a verified trap and how to catch it; fact for a durable domain, stack or environment detail needed to build, run, test or deploy this project; decision for a choice whose undocumented rationale still matters, including the alternative ruled out.
+  Check code, tests, README, docs (including docs/superpowers/specs/ and plans), and beads before writing. Skip anything already easy to find, including stack inventories. If existing evidence is hard to find and missing it would cause a real mistake, record only the actionable case and a pointer rather than copying it.
+  Skip routine status, spec and audit summaries, generic techniques, and unverified tips. Give each project index entry a searchable trigger, not just a topic.
   Areas: ${o.areas.join(", ")} (db = schema and migrations, cross = spans apps).`
     : "There is no project wiki for this session. Write only global pages.";
   return `You maintain a memory wiki of notes from Pi coding sessions with Chandra. Below is one chunk of a past session transcript. Update the wiki staging copies so future sessions benefit, using only the read, write and edit tools. Write only inside the staging dirs below (one type folder level deep), never anywhere else.
