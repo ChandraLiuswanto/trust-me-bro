@@ -156,6 +156,30 @@ export function findDone(output: string): string[] {
 	return [...done];
 }
 
+// Dispatch IDs named by `[Payload: {...}]` lines inside worker_done sections of Orca's
+// native mail text (`──── From: … (worker_done) ────`). Only a hint: Orca confirms each ID.
+function reportedDispatches(text: string): string[] {
+	const ids = new Set<string>();
+	let inReport = false;
+	for (const line of text.split("\n")) {
+		const header = /^──── From: .* \(([a-z_]+)\) ────$/.exec(line);
+		if (header) inReport = header[1] === "worker_done";
+		else if (inReport) {
+			const raw = /^\[Payload: (.*)\]$/.exec(line)?.[1];
+			if (!raw) continue;
+			try {
+				const id = JSON.parse(raw)?.dispatchId;
+				if (typeof id === "string" && /^ctx_[A-Za-z0-9_-]+$/.test(id)) ids.add(id);
+			} catch {
+				/* not a payload */
+			}
+		}
+	}
+	return [...ids];
+}
+
+const SETTLED = new Set(["succeeded", "failed", "stopped", "abandoned"]);
+
 function textOf(content: unknown): string {
 	if (!Array.isArray(content)) return typeof content === "string" ? content : "";
 	return content.map((c) => (c && typeof c === "object" && "text" in c ? String((c as { text: unknown }).text) : "")).join("\n");
@@ -186,9 +210,27 @@ export default function (pi: ExtensionAPI) {
 		for (const id of findDone(out)) finished(id);
 	});
 
+	// Inline mail already carries the report, so check Orca in the background, never delaying delivery.
+	const checking = new Set<string>();
+	const reconcile = (id: string) => {
+		if (checking.has(id)) return;
+		checking.add(id);
+		orcaJson(["orchestration", "worker-show", "--dispatch", id])
+			.then((r) => {
+				if (r?.dispatchId === id && SETTLED.has(r.state)) finished(id, r.state !== "succeeded");
+			})
+			.catch(() => {
+				/* unverified: keep the row; a later report retries */
+			})
+			.finally(() => checking.delete(id));
+	};
+
 	pi.on("input", async (event, ctx) => {
 		const notice = parseNotice(event.text ?? "");
-		if (!notice) return { action: "continue" };
+		if (!notice) {
+			for (const id of reportedDispatches(event.text ?? "")) if (active.has(id)) reconcile(id);
+			return { action: "continue" };
+		}
 		let messages: Mail[];
 		try {
 			messages = await check(notice.run);
