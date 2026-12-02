@@ -1,6 +1,6 @@
 # big-brain init Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use checkbox (`- [ ]`) syntax.
+> Historical plan, already executed. superpowers is no longer installed; run new work through git-gud.
 
 **Goal:** `/big-brain-init [N] [days]` registers the top-N past sessions of the current project, so the existing catch-up supervisor digests them into the wikis.
 

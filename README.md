@@ -54,6 +54,9 @@ rough idea ─► brainstorm ─► spec ─► "lgtm" ─► plan ─► plan r
 | `pi-agents` | How Pi delegates to subagents. Under Paseo: profiles, workspaces, prompts, handoffs, committees. Under Orca: model selection for Pi, `worker_done` handling, follow-ups, cleanup |
 | `web-scraping` | The scraping decision ladder and status-code triage, with reference files for finding the data source, getting past blocks (plus proxies and vendors), LLM extraction, and running unattended |
 | `writing-like-a-human` | Prose that doesn't read like a model wrote it |
+| `brainstorming` | Turns a rough idea into an approved design through questions, one at a time |
+| `systematic-debugging` | Find the root cause before proposing a fix |
+| `verification-before-completion` | Run the check and read the output before claiming work is done |
 
 ### Host-scoped skills
 
@@ -142,9 +145,6 @@ with `node --test tests/*.test.ts`.
 - [Paseo](https://paseo.sh) with its MCP server available to Pi, or
   [Orca](https://github.com/stablyai/orca) (tested with 1.4.252 `orca serve`)
 - [beads](https://github.com/steveyegge/beads) (`bd`) on your PATH
-- [obra/superpowers](https://github.com/obra/superpowers): `git-gud` calls
-  its `brainstorming`, `writing-plans`, `subagent-driven-development` and
-  `finishing-a-development-branch` skills
 
 The routing table in `git-gud` names the models I run (Sol, Astra, Opus,
 Fable through Pi). Edit it to match yours.
@@ -152,7 +152,6 @@ Fable through Pi). Edit it to match yours.
 ## Install
 
 ```bash
-pi install git:github.com/obra/superpowers
 pi install git:github.com/NVlabs/SoL-Pi
 pi install git:github.com/ChandraLiuswanto/trust-me-bro
 ```
@@ -161,8 +160,9 @@ Then start a Pi session and hand it something vague.
 
 ## Credits
 
-- [obra/superpowers](https://github.com/obra/superpowers) by Jesse Vincent,
-  which this pipeline is built on
+- [obra/superpowers](https://github.com/obra/superpowers) by Jesse Vincent;
+  git-gud's spec, plan and finish rules and three shared skills are adapted
+  from it (see THIRD_PARTY_NOTICES.md)
 - The web-scraping skill is distilled from Asad Ikram's
   [scraping guide](https://asadfix.github.io/scraping-guide/)
 - README layout borrowed from

@@ -1,6 +1,6 @@
 # Orca Mail Worker Completion Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax.
+> Historical plan, already executed. superpowers is no longer installed; run new work through git-gud.
 
 **Goal:** Close extension-owned Pi subagent rows when inline `worker_done` reports refer to confirmed finished Orca workers.
 

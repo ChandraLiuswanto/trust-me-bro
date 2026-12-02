@@ -1,6 +1,6 @@
 # big-brain folders Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use checkbox (`- [ ]`) syntax.
+> Historical plan, already executed. superpowers is no longer installed; run new work through git-gud.
 
 **Goal:**
 - Type-folder wikis, one grouped index per wiki (enforced 6 KB cap, no page cap), and the no-history prompt rule.
