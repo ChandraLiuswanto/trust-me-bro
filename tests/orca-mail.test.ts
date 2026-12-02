@@ -14,11 +14,15 @@ after(() => {
 });
 
 // Fake `orca`: worker-show --dispatch ID prints $dir/res/ID.json (exit 1 if absent), logs the call,
-// and blocks while $dir/hold/ID exists. Everything else fails, so label enrichment is skipped.
+// and blocks while $dir/hold/ID exists. `check` reads a separate legacy mailbox fixture.
 const cli = join(dir, "orca");
 await writeFile(
   cli,
   `#!/bin/sh
+if [ "$2" = check ]; then
+  cat "${dir}/res/check.json" 2>/dev/null || exit 1
+  exit 0
+fi
 [ "$2" = worker-show ] || exit 1
 echo "$4" >> "${dir}/calls"
 while [ -e "${dir}/hold/$4" ]; do sleep 0.02; done
@@ -161,12 +165,19 @@ test("a queued report whose dispatch is still running leaves the row open", asyn
 
 test("legacy notice and Bash receipt paths still close rows", async () => {
   const m = load();
-  await m.start("ctx_bash");
+  await m.start("ctx_bash", "ctx_legacy");
+  await writeFile(join(dir, "res", "check.json"), JSON.stringify({
+    ok: true, result: { messages: [{ type: "worker_done", payload: { dispatchId: "ctx_legacy" }, body: "Legacy report" }] },
+  }));
   await m.handlers.tool_result({
     toolName: "bash",
     input: { command: "orca orchestration check" },
     content: [{ type: "text", text: '{"type":"worker_done","payload":{"dispatchId":"ctx_bash"}}' }],
   });
   assert.deepEqual(m.names("subagent:async-complete"), [{ id: "ctx_bash" }]);
+  const legacy = await m.handlers.input({ text: "You have 1 orchestration message. Run `orca orchestration check --run run_example`." });
+  assert.equal(legacy.action, "transform");
+  assert.match(legacy.text, /Legacy report/);
+  assert.deepEqual(m.names("subagent:async-complete"), [{ id: "ctx_bash" }, { id: "ctx_legacy" }]);
   assert.deepEqual(await m.handlers.input({ text: "hello" }), { action: "continue" });
 });
