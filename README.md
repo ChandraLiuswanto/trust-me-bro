@@ -131,6 +131,9 @@ updater itself are never digested.
   top N past sessions (default 20) from the last `days` (default 30), ranked by
   your message count, creates `.pi/wiki`, and digests them in the background.
   Cancel with `pkill -f big-brain-run`; it resumes later.
+- `/skill:big-brain-rebuild` previews a project-only rebuild from the current wiki,
+  repo evidence, and selected Pi sessions. It publishes only after explicit
+  approval and keeps a backup; it does not run init or update global memory.
 - `PI_BIG_BRAIN=off` turns it off for a process (scheduled jobs set it).
 - `bigBrain.model` in `~/.pi/agent/settings.json` picks the model
   (default `fedora/memory-generate`).
