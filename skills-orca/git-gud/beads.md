@@ -22,10 +22,13 @@ Every bead this run creates (tasks, fixes, cleanup) carries `-l "$L"`. Write the
 
 Never use `--deps "blocks:A"`: that direction is reversed; the typed dependency is `blocked-by:A`. Build dependencies from the reviewed ownership map. Disjoint-file tasks remain unblocked; shared-file writers chain. Uncertainty about a specific pair may justify one dependency, not serializing the whole graph. If the first `bd ready` yields one bead despite several independent new-file tasks, fix over-serialization before dispatch.
 
-Use superpowers:subagent-driven-development for implementation discipline, but override its fresh-agent and per-bead two-stage review defaults: reuse owners and **do not launch per-bead reviewers**. Dispatch independent ready lanes concurrently; blocked chains advance as blockers close. Each worker prompt requires:
+Reuse owners and **do not launch per-bead reviewers**. Dispatch independent ready lanes concurrently; blocked chains advance as blockers close. Each worker prompt requires:
 
 - Check live task ownership and dependencies. The actor ID is the worker's handle: the `terminal` field of the `worker-start` JSON (`structworker_…`, stable across follow-ups), `$ORCA_TERMINAL_HANDLE` inside the worker. The coordinator assigns with `bd update "$ID" --assignee "<handle>"`. The worker takes only assigned ready work: `bd ready --assignee "$ORCA_TERMINAL_HANDLE" --json` lists it. Then claim one ID with `bd --actor "$ORCA_TERMINAL_HANDLE" update "$ID" --claim --json`. `ready --claim` cannot be combined with `--assignee`. If nothing is ready, wait; never take another owner's fix or bypass blockers.
-- Follow TDD. Run task tests and commit each bead separately once green. Per-task commits remain the history; never squash them during autopilot.
+- Give the worker the bead's full task text from the plan (with Global Constraints and its Interfaces), not a pointer to go read the plan.
+- Do the bead yourself: never start helpers, other workers or reviewers. Review comes only from the coordinator's final review.
+- When the task is unclear or blocked, report `NEEDS_CONTEXT` or `BLOCKED` with the exact question instead of guessing.
+- Follow TDD: write the failing test, watch it fail, write the minimal code, watch it pass. Run task tests and commit each bead separately once green. Per-task commits remain the history; never squash them during autopilot.
 - Stage only explicit task paths; never `git add -A` or `git add .` in the shared worktree. Serialize Git mutations. On `index.lock`, wait and retry; never delete it.
 - Never push, pull, fetch or rebase.
 - Message the coordinator mid-turn only for a blocker or a fact another lane needs now (`orca orchestration ask` for a blocker, or `orca orchestration send --type escalation` for a fact another lane needs); never for progress, commit notices or review requests. Everything else goes in the `worker_done` body, which Orca's injected preamble requires.

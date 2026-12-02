@@ -14,19 +14,19 @@ Use for underspecified features the user wants delivered whole. For trivial fixe
 
 This skill is split. **Before acting in a stage, `read` its file** (same directory as this SKILL.md). Spec approval, worktree choice, context recovery and finish are in this file.
 
-The split files are part of this skill and carry its full authority: where they differ from `pi-agents`, brainstorming or another sub-skill's defaults, the git-gud file wins (for example, the final re-review is a new `worker-start` on the reviewer's existing terminal, not a `send`). When a stage needs commands, write the actual commands from its file; do not substitute `--help` discovery.
+The split files are part of this skill and carry its full authority: where another loaded skill (`pi-agents`, `brainstorming`, `systematic-debugging`, `verification-before-completion`) differs, the git-gud file wins (for example, the final re-review is a new `worker-start` on the reviewer's existing terminal, not a `send`). When a stage needs commands, write the actual commands from its file; do not substitute `--help` discovery.
 
 | Stage / event | Read first |
 |---|---|
-| 1. Spec and approval; picking the worktree | this file |
+| 1. Spec and approval; picking the worktree | `spec.md` and this file |
 | Launching, reusing or re-routing any worker or reviewer | `routing.md` |
 | 2. Plan, Blast Radius, the one plan review | `plan-review.md` and `routing.md` |
 | 3. Any `bd` command, dispatching lanes, the done-check | `beads.md` |
 | An Orca escalation with a stopReason; a silent, stuck or missing worker; the user says stop/replace a worker | `workers.md` |
 | 4. Final review, re-review, Minor fixes | `final-review.md` |
-| 5. Finish and cleanup | this file and `beads.md` |
+| 5. Finish and cleanup | `finish.md`, this file and `beads.md` |
 
-When you initialize `update_plan` after approval, start each step's goal with the file to read, e.g. "Read plan-review.md, routing.md: plan + one review", "Read beads.md: create beads, dispatch lanes", "Read beads.md, workers.md: implementation until done-check passes", "Read final-review.md: final review", "Finish". After compaction, re-read the in-progress step's file before acting.
+When you initialize `update_plan` after approval, start each step's goal with the file to read, e.g. "Read plan-review.md, routing.md: plan + one review", "Read beads.md: create beads, dispatch lanes", "Read beads.md, workers.md: implementation until done-check passes", "Read final-review.md: final review", "Read finish.md: finish, integration menu, wait". After compaction, re-read the in-progress step's file before acting.
 
 **Hard rules (the files give the full procedure):**
 
@@ -66,9 +66,9 @@ Running `git switch -c` inside the default-branch checkout does not meet this ru
 
 ## 1. Spec and Approval
 
-**REQUIRED SUB-SKILL: superpowers:brainstorming.** Follow its checklist through refinement and self-review, with requirements, success criteria and edge cases. Brainstorming supplies the spec review; do not add independent spec-hardening reviewers.
+Read `spec.md` and follow it through the self-review, with requirements, success criteria and edge cases. Do not add independent spec-hardening reviewers.
 
-**Only the spec file is created before approval.** Write it in the current checkout (usually `main`/`master`) at `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, leave it **uncommitted**, show the full spec in chat and ask for approval there. Until the gate opens, the only other state you change is `update_plan`: no other files (not even `.scratch`), no git-exclude edits, no `git add`, commits, branches, worktrees, beads, terminals or workers. This overrides brainstorming's "commit the spec" step: the commit happens only after approval, in the pipeline worktree.
+**Only the spec file is created before approval.** Write it in the current checkout (usually `main`/`master`) at `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, leave it **uncommitted**, show the full spec in chat and ask for approval there. Until the gate opens, the only other state you change is `update_plan`: no other files (not even `.scratch`), no git-exclude edits, no `git add`, commits, branches, worktrees, beads, terminals or workers. The commit happens only after approval, in the pipeline worktree.
 
 **Spec status header.** The spec starts with a status line directly under its title and ends with a history section. Timestamps come from `date '+%Y-%m-%d %H:%M %Z'`; never invent them.
 
@@ -94,7 +94,6 @@ Statuses: `Draft` → `Waiting approval` → `Approved` → `Done`, plus `Blocke
 
 | Excuse | Reality |
 |---|---|
-| "Brainstorming requires a committed spec for the user to review" | The spec file exists for review, uncommitted. The commit comes after approval. |
 | "Writing the spec in a worktree is not building" | A worktree, branch or commit before approval is work done ahead of the gate. Pre-approval, the spec lives only in the current checkout. |
 | "The user said get everything ready while they're away" | Ready means the spec in chat. The gate opens only on the approval reply. |
 
@@ -118,4 +117,4 @@ Before the summary, set the spec status to `Done` and commit it in P.
 
 Give a concise summary of commits, tests and results, review outcomes/rounds, unresolved findings and blockers. Mention relevant routing substitutions or limitations. No fixed report template is required; do not hide failures behind a success summary.
 
-**REQUIRED SUB-SKILL: superpowers:finishing-a-development-branch.** Verify tests, detect the environment and confirm the base branch. Present its integration options (merge locally / push + PR / keep as-is), then **STOP and wait for the user's choice**. Execute only the chosen option; push requires the user's explicit command. Spec approval and “no further gates” authorize implementation, not merging, touching the base branch or choosing integration for the user.
+Read `finish.md`: verify tests, detect the environment and confirm the base branch. Present its integration options (merge locally / push + PR / keep as-is), then **STOP and wait for the user's choice**. Execute only the chosen option; push requires the user's explicit command. Spec approval and “no further gates” authorize implementation, not merging, touching the base branch or choosing integration for the user.
