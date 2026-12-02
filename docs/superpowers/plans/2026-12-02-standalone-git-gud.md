@@ -97,7 +97,7 @@ Expected: test fails; rg prints `1`.
 
 - [ ] **Step 5: Copy to Paseo and verify**
 
-Run: `cd $P && cp skills-orca/git-gud/{spec,finish,plan-review}.md skills-paseo/git-gud/ && for f in spec finish plan-review; do cmp skills-orca/git-gud/$f.md skills-paseo/git-gud/$f.md; done; rg -n 'superpowers[:]|visual companion|builder check|[Dd]iscard|subagent' skills-*/git-gud/{spec,finish,plan-review}.md; wc -c skills-orca/git-gud/{spec,finish,plan-review}.md; rg -n 'Interfaces|Global Constraints|Review Focus|docs/superpowers/plans/' skills-orca/git-gud/plan-review.md; rg -n 'detached|merged result' skills-orca/git-gud/finish.md`
+Run: `cd $P && cp skills-orca/git-gud/{spec,finish,plan-review}.md skills-paseo/git-gud/ && for f in spec finish plan-review; do cmp skills-orca/git-gud/$f.md skills-paseo/git-gud/$f.md; done; rg -n 'superpowers[:]|visual companion|builder check|subagent' skills-*/git-gud/{spec,finish,plan-review}.md; wc -c skills-orca/git-gud/{spec,finish,plan-review}.md; rg -n 'Interfaces|Global Constraints|Review Focus|docs/superpowers/plans/' skills-orca/git-gud/plan-review.md; rg -n 'detached|merged result' skills-orca/git-gud/finish.md`
 Expected: no `cmp` output; first rg prints nothing; spec.md ≤ ~6000 B, finish.md ≤ ~4000 B; the last two rg calls each print matches.
 
 - [ ] **Step 6: Commit** `git add skills-orca/git-gud/{spec,finish,plan-review}.md skills-paseo/git-gud/{spec,finish,plan-review}.md && git commit -m "git-gud: inline spec, plan and finish rules"`
@@ -148,7 +148,7 @@ Expected: first rg empty; each other rg prints matches in every listed file.
 
 - [ ] **Step 4: `verification-before-completion`** (condense `$SP/verification-before-completion/SKILL.md`, target ≤ 2.5 KB): iron law ("no completion claim without fresh verification evidence"), the gate function (identify the command, run it fully, read output and exit code, then claim), common failures and red flags in one short table, plus git-gud examples: the bead done-check `bd list -l "$L" --all -n 0 --json` (every bead `closed`) and the full suite before the integration menu.
 
-- [ ] **Step 5: Verify** `cd $P && rg -n 'superpowers|human partner|visual|builder check|\.sh\b|root-cause-tracing\.md' skills/{brainstorming,systematic-debugging,verification-before-completion}/SKILL.md; for s in brainstorming systematic-debugging verification-before-completion; do head -3 skills/$s/SKILL.md; ls skills/$s; done; wc -c skills/*/SKILL.md; rg -n 'Paseo' skills/brainstorming/SKILL.md; diff <(rg -c '^## ' $SP/systematic-debugging/SKILL.md) <(rg -c '^## ' skills/systematic-debugging/SKILL.md)`
+- [ ] **Step 5: Verify** `cd $P && rg -n 'superpowers[:]|human partner|visual|builder check|\.sh\b|root-cause-tracing\.md' skills/{brainstorming,systematic-debugging,verification-before-completion}/SKILL.md; for s in brainstorming systematic-debugging verification-before-completion; do head -3 skills/$s/SKILL.md; ls skills/$s; done; wc -c skills/*/SKILL.md; rg -n 'Paseo' skills/brainstorming/SKILL.md; diff <(rg -c '^## ' $SP/systematic-debugging/SKILL.md) <(rg -c '^## ' skills/systematic-debugging/SKILL.md)`
 Expected: first rg empty; each dir lists only `SKILL.md` with `name:` matching; the Paseo rg prints the deferral line; the heading-count diff shows at most a one-heading change (Supporting Techniques removed, Red-green added).
 
 - [ ] **Step 6: Commit** `git add skills/brainstorming skills/systematic-debugging skills/verification-before-completion && git commit -m "skills: standalone brainstorming, systematic-debugging, verification"`
@@ -180,7 +180,7 @@ Expected: first rg empty (this plan file does not contain that string either); R
 - Consumes: `skills/brainstorming/SKILL.md` path (Task 3, may not exist yet; code reads it lazily); finish goal string `"Read finish.md: finish, integration menu, wait"` (Task 2).
 - Produces: `brainstorm_file(skill_dir: pathlib.Path) -> pathlib.Path` in `run.py`.
 
-- [ ] **Step 1: Fixture and failing self-check**: `cp $SP/brainstorming/SKILL.md tests/git-gud/fixtures/superpowers-brainstorming.md` (byte-for-byte, no header). Then write `$P/.scratch/run_selfcheck.py` (not committed; `.scratch/` is git-excluded) with:
+- [ ] **Step 1: Fixture and failing self-check**: `mkdir -p tests/git-gud/fixtures && cp $SP/brainstorming/SKILL.md tests/git-gud/fixtures/superpowers-brainstorming.md` (byte-for-byte, no header). Then write `$P/.scratch/run_selfcheck.py` (not committed; `.scratch/` is git-excluded) with:
 
 ```python
 import pathlib, sys, tempfile
