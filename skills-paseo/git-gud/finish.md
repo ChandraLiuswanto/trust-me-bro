@@ -64,4 +64,4 @@ Then open the PR against `<base>` with the forge CLI (for example `gh pr create`
 
 ## 6. Cleanup
 
-There is no discard option. Cleanup follows SKILL.md section 5 ("Cleanup after integration").
+There is no discard option. Cleanup follows SKILL.md section 5 ("Cleanup after integration"). Never force-remove a worktree that refuses removal; show the user its uncommitted files instead.
