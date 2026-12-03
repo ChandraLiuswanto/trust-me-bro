@@ -1,6 +1,6 @@
 # Big Brain: Project Memory Worth Keeping
 
-**Status:** Ready for integration decision (since 2026-12-03 01:11 WIB)
+**Status:** Done (since 2026-12-03 10:41 WIB)
 
 ## Why
 
@@ -49,3 +49,4 @@ Stage the proposed rebuild outside the live wiki and show the user what would be
 - 2026-12-03 00:37 WIB: Waiting approval
 - 2026-12-03 00:50 WIB: Approved (`lgtm`).
 - 2026-12-03 01:11 WIB: Implementation passed independent review with no findings. Node tests, host-skill checks, and the rebuild shell fixture passed. Isolated live sessions showed project publication and recall; the harness exited on an extra assertion about B-local state after the recall checks passed. Awaiting the integration decision.
+- 2026-12-03 10:41 WIB: User authorized a local merge into `main` on the existing evidence, with no push or live rerun.
