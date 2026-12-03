@@ -10,7 +10,7 @@ const dir = await mkdtemp(join(tmpdir(), "orca-mail-"));
 after(() => rm(dir, { recursive: true, force: true }));
 const saved = { ...process.env };
 after(() => {
-  for (const k of ["ORCA_PANE_KEY", "ORCA_CLI_COMMAND", "PI_ORCA_MAIL"]) saved[k] === undefined ? delete process.env[k] : (process.env[k] = saved[k]);
+  for (const k of ["ORCA_PANE_KEY", "ORCA_CLI_COMMAND", "PI_ORCA_MAIL", "ORCA_STRUCTURED_SESSION"]) saved[k] === undefined ? delete process.env[k] : (process.env[k] = saved[k]);
 });
 
 // Fake `orca`: worker-show --dispatch ID prints $dir/res/ID.json (exit 1 if absent), logs the call,
@@ -35,6 +35,7 @@ beforeEach(async () => {
   process.env.ORCA_PANE_KEY = "x";
   process.env.ORCA_CLI_COMMAND = cli;
   delete process.env.PI_ORCA_MAIL;
+  delete process.env.ORCA_STRUCTURED_SESSION;
   await rm(join(dir, "res"), { recursive: true, force: true });
   await rm(join(dir, "hold"), { recursive: true, force: true });
   await rm(join(dir, "calls"), { force: true });
@@ -180,4 +181,14 @@ test("legacy notice and Bash receipt paths still close rows", async () => {
   assert.match(legacy.text, /Legacy report/);
   assert.deepEqual(m.names("subagent:async-complete"), [{ id: "ctx_bash" }, { id: "ctx_legacy" }]);
   assert.deepEqual(await m.handlers.input({ text: "hello" }), { action: "continue" });
+});
+
+test("native chat sessions leave worker rows to Orca's worker dock", async () => {
+  process.env.ORCA_STRUCTURED_SESSION = "1";
+  const m = load();
+  await m.start("ctx_n1", "ctx_n2");
+  await reply("ctx_n1", "succeeded");
+  await m.inline({ id: "ctx_n1" });
+  await settle();
+  assert.deepEqual(m.events, []);
 });

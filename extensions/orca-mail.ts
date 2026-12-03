@@ -12,7 +12,8 @@
 // on Pi's event bus (which Orca's own orca-agent-status extension listens to),
 // and emits `subagent:async-complete` when that dispatch's worker_done arrives.
 // Workers then show as child rows under the coordinator in Orca, like Paseo's
-// subagent pill.
+// subagent pill. Native chat sessions (ORCA_STRUCTURED_SESSION) skip these rows
+// because Orca's worker dock already shows each dispatch.
 //
 // Active only under Orca. Set PI_ORCA_MAIL=off to disable.
 import { execFile } from "node:child_process";
@@ -188,7 +189,10 @@ function textOf(content: unknown): string {
 export default function (pi: ExtensionAPI) {
 	if (!isOrca() || process.env.PI_ORCA_MAIL === "off") return;
 	const active = new Set<string>();
-	const emit = (name: string, data: object) => (pi as { events?: { emit?: (n: string, d: object) => void } }).events?.emit?.(name, data);
+	// Orca's native chat already lists every dispatch in its worker dock; our rows would show each worker twice.
+	const rows = !process.env.ORCA_STRUCTURED_SESSION;
+	const emit = (name: string, data: object) =>
+		rows && (pi as { events?: { emit?: (n: string, d: object) => void } }).events?.emit?.(name, data);
 	const started = async (s: Started) => {
 		if (active.has(s.id)) return;
 		active.add(s.id);
