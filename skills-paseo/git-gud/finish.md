@@ -16,52 +16,60 @@ git symbolic-ref -q HEAD   # fails on a detached HEAD
 
 `GIT_DIR` differing from `GIT_COMMON` means you are in a linked worktree. If `git symbolic-ref -q HEAD` prints a ref, you are on a named branch; if it fails, the HEAD is detached.
 
-## 3. Find the Base Branch
+## 3. Confirm the Target
 
-Use the base branch the pipeline worktree was created from (the default branch, unless the user named another). Ask the user only if it is unknown. Merging into the wrong base is expensive to undo.
+Use `main` and `origin/main` unless the user explicitly named another target. Confirm the target checkout and origin URL before proceeding. If the target is missing or conflicts with the pipeline's recorded base, ask rather than guessing. Substitute the confirmed target in the menu and commands below.
 
 ## 4. Present the Menu
 
-On a named branch, present exactly:
+Use `ask_user` to present these four choices:
 
-```
-1. Merge back to <base> locally
-2. Push and create a Pull Request
-3. Keep the branch as-is
-```
+1. Merge to main, clean up the worktree, then push to origin/main
+2. Push and create a PR, then clean up the worktree
+3. Start the app in this worktree and edit something
+4. Keep the worktree as-is
 
-On a detached HEAD, present exactly:
-
-```
-1. Push as new branch and create a Pull Request
-2. Keep as-is
-```
-
-Then STOP and wait for the user's choice.
+Then STOP and wait. Selecting option 1 or 2 explicitly authorizes its push and cleanup; spec approval alone does not. On a detached HEAD, create a named feature branch at the current commit before executing either integration option, so the work remains recoverable.
 
 ## 5. Execute Only the Chosen Option
 
-**Merge locally.** From the main checkout (not the worktree):
+**Merge, clean up, then push.** Confirm the feature work is committed and both checkouts are clean. From the target checkout (not the feature worktree):
 
 ```bash
-git checkout <base>
+git checkout main
 git merge <feature>
 <full test command>
 ```
 
-Do not run `git pull`. Run the full suite on the merged result. If it fails, stop and leave the branch and worktree in place; the merge is local and recoverable.
+Do not run `git pull`. If the merge or tests fail, stop and leave the branch and worktree in place. If the pipeline already used the target checkout for a simple change, skip the self-merge and never remove that checkout.
 
-**Push and create a Pull Request.** Push only on the user's explicit command:
+After the merged result passes, verify the feature tip is contained in local main, then clean up under section 6. Only after cleanup succeeds (or is inapplicable because this is the user's checkout), push from the target checkout:
+
+```bash
+git push origin main:main
+git ls-remote origin refs/heads/main
+```
+
+Verify the remote tip matches local main. Never force-push. If the push is rejected, stop and report that the merged commits remain on local main even though the feature worktree has been removed.
+
+**Create a PR, then clean up.** Confirm the feature work is committed, then:
 
 ```bash
 git push -u origin <feature>
-# detached HEAD: git push origin HEAD:refs/heads/<new>
 ```
 
-Then open the PR against `<base>` with the forge CLI (for example `gh pr create`), following the repo's PR template if there is one, and report the PR URL. Never force-push; a rejected push means the remote moved, so investigate and tell the user.
+Open the PR against main with the forge CLI (for example `gh pr create`), following the repo's PR template. Verify the remote feature tip matches the local tip and the PR exists, then report its URL and clean up under section 6. If push or PR creation fails, keep the worktree. Keep both local and remote feature branches while the PR is unmerged; never force-push.
 
-**Keep as-is.** Report the branch name and the worktree path.
+**Start the app and edit something.** Keep the existing worktree and branch. Read the project's run instructions and inspect existing processes; reuse an app already running from this worktree, or start its documented dev command with this worktree as the working directory. Use the process tool and its readiness notifications, not a shell background job or polling. Follow the host's service/port rules; do not replace an unrelated server. Report the preview URL after readiness is confirmed, then use `ask_user` to ask what to edit. Make requested edits in this same worktree. After edits, rerun verification and the applicable review before presenting this menu again. If startup fails, report the error and keep the worktree. Do not merge, push or clean up under this option.
+
+**Keep the worktree as-is.** Report the branch name (or detached commit) and absolute worktree path. Do not merge, push, start the app or clean up.
 
 ## 6. Cleanup
 
-There is no discard option. Cleanup follows SKILL.md section 5 ("Cleanup after integration"). Never force-remove a worktree that refuses removal; show the user its uncommitted files instead.
+There is no discard option. Cleanup is part of options 1 and 2 only. Follow SKILL.md section 5 ("Cleanup after integration") for the host-specific procedure, with these safeguards:
+
+- Remove only the pipeline's disposable linked worktree, never the user's source checkout. If it is not disposable, keep it and explain why cleanup does not apply.
+- Confirm there are no uncommitted or untracked user files. Stop only processes belonging to this worktree before removal. Never force-remove a worktree that refuses removal; report the blocker and preserve its files.
+- After a merge, verify the feature tip is contained in the target branch before removing the worktree or deleting the merged local branch.
+- After PR creation, verified remote preservation replaces the merge requirement for worktree removal only. Keep the unmerged local branch: on Orca omit `--delete-branch`; on Paseo skip `git branch -d`. Never delete the PR's remote branch.
+- Verify the final worktree list and report anything retained. Close only finished beads and preserve unrelated work.
