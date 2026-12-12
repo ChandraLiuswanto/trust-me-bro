@@ -18,11 +18,11 @@ const RUNNER = fileURLToPath(new URL("../lib/big-brain-run.ts", import.meta.url)
 let n = 0;
 type Child = (prompt: string, roots: string[]) => Promise<number> | number;
 
-async function setup(o: { users?: number; text?: string; wiki?: boolean; pid?: number } = {}) {
+async function setup(o: { users?: number; text?: string; wiki?: boolean; repo?: boolean; pid?: number } = {}) {
   const home = join(dir, `h${n++}`);
   const root = join(home, "repo");
   await mkdir(join(root, "frontend"), { recursive: true });
-  if (o.wiki !== false) await mkdir(projectWiki(root), { recursive: true });
+  if (o.wiki !== false && o.repo !== false) await mkdir(projectWiki(root), { recursive: true });
   const sessionFile = join(home, "s.jsonl");
   const lines: object[] = [{ type: "session", id: "abcdef12-3456", timestamp: "2026-11-21T14:38:13.130Z" }];
   for (let i = 0; i < (o.users ?? 2); i++) {
@@ -30,7 +30,7 @@ async function setup(o: { users?: number; text?: string; wiki?: boolean; pid?: n
     lines.push({ type: "message", id: `a${i}`, message: { role: "assistant", content: [{ type: "text", text: "ok" }] } });
   }
   await writeFile(sessionFile, lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
-  await writeAtomic(regFile(home, sessionFile), JSON.stringify({ sessionFile, projectRoot: root, pid: o.pid ?? DEAD }));
+  await writeAtomic(regFile(home, sessionFile), JSON.stringify({ sessionFile, projectRoot: o.repo === false ? null : root, pid: o.pid ?? DEAD }));
   const calls: { prompt: string; roots: string[] }[] = [];
   const deps = (child: Child = () => 0): Deps => ({
     home,
@@ -47,7 +47,7 @@ async function setup(o: { users?: number; text?: string; wiki?: boolean; pid?: n
   return {
     home, root, sessionFile, calls, deps, gw, pw,
     run: (child?: Child, ...args: string[]) =>
-      main(args.length ? args : ["--mode", "session", "--session", sessionFile, "--project", root], deps(child)),
+      main(args.length ? args : ["--mode", "session", "--session", sessionFile, ...(o.repo === false ? [] : ["--project", root])], deps(child)),
     state: async (): Promise<State> => JSON.parse(await readFile(join(stateDir(home), "state.json"), "utf8").catch(() => "{}")),
     commits: () => {
       try {
@@ -105,7 +105,7 @@ test("prompt: no-history rule, folder types, index cap and size", async () => {
 
 test("prompt: actionable memory guidance is project-only", async () => {
   const withWiki = await setup();
-  const withoutWiki = await setup({ wiki: false });
+  const withoutWiki = await setup({ repo: false });
   await withWiki.run();
   await withoutWiki.run();
   const a = withWiki.calls[0].prompt;
@@ -114,11 +114,12 @@ test("prompt: actionable memory guidance is project-only", async () => {
     assert.ok(a.includes(term), term);
     assert.ok(!b.includes(term), term);
   }
-  assert.match(b, /There is no project wiki for this session\. Write only global pages\./);
+  assert.match(b, /There is no project wiki for this session \(not a git repo\)\. Write only global pages, and skip lessons that only matter to one project\./);
   const globalBlock = (p: string) => p.slice(p.indexOf("Global wiki (staging copy):"), p.indexOf("lesson = techniques and gotchas that apply across projects).") + "lesson = techniques and gotchas that apply across projects).".length)
     .replace(/^Global wiki \(staging copy\): .*\/$/m, "Global wiki (staging copy): <stage>/");
   const expected = `Global wiki (staging copy): <stage>/
   Chandra's preferences and corrections; machine/environment facts; lessons that apply across projects.
+  A lesson about one project's domain, data, stack or tests belongs in the project wiki, not here. Put it in global only if it would change work in unrelated repos too.
   One folder per type: preference/<slug>.md, environment/<slug>.md, lesson/<slug>.md (preference = how Chandra wants things done, environment = this machine and its tools, lesson = techniques and gotchas that apply across projects).`;
   assert.equal(globalBlock(a), expected);
   assert.equal(globalBlock(b), expected);
@@ -383,8 +384,22 @@ test("3 failures → skipped", async () => {
   assert.deepEqual((await t.state())[t.sessionFile], { marker: null, failures: 3, status: "skipped" });
 });
 
-test("project wiki not created when .pi/wiki is absent; global still updates", async () => {
+test("git project without .pi/wiki: project wiki is created when the child writes a page", async () => {
   const t = await setup({ wiki: false });
+  await t.run(writePages(G, P));
+  assert.equal(t.calls[0].roots.length, 2);
+  assert.ok(existsSync(join(t.pw, "gotcha/db-x.md")));
+  assert.ok(existsSync(join(t.gw, "lesson/a.md")));
+});
+
+test("git project without .pi/wiki and nothing written: no project dir", async () => {
+  const t = await setup({ wiki: false });
+  await t.run(writePages(G));
+  assert.ok(!existsSync(t.pw));
+});
+
+test("no repo: no project wiki; global still updates", async () => {
+  const t = await setup({ repo: false });
   await t.run(writePages(G));
   assert.equal(t.calls[0].roots.length, 1);
   assert.match(t.calls[0].prompt, /no project wiki/);

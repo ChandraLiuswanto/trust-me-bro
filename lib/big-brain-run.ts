@@ -129,11 +129,12 @@ function buildPrompt(o: {
   Check code, tests, README, docs (including docs/superpowers/specs/ and plans), and beads before writing. Skip anything already easy to find, including stack inventories. If existing evidence is hard to find and missing it would cause a real mistake, record only the actionable case and a pointer rather than copying it.
   Skip routine status, spec and audit summaries, generic techniques, and unverified tips. Give each project index entry a searchable trigger, not just a topic.
   Areas: ${o.areas.join(", ")} (db = schema and migrations, cross = spans apps).`
-    : "There is no project wiki for this session. Write only global pages.";
+    : "There is no project wiki for this session (not a git repo). Write only global pages, and skip lessons that only matter to one project.";
   return `You maintain a memory wiki of notes from Pi coding sessions with Chandra. Below is one chunk of a past session transcript. Update the wiki staging copies so future sessions benefit, using only the read, write and edit tools. Write only inside the staging dirs below (one type folder level deep), never anywhere else.
 
 Global wiki (staging copy): ${o.global}/
   Chandra's preferences and corrections; machine/environment facts; lessons that apply across projects.
+  A lesson about one project's domain, data, stack or tests belongs in the project wiki, not here. Put it in global only if it would change work in unrelated repos too.
   One folder per type: ${GLOBAL_TYPES.map((t) => `${t}/<slug>.md`).join(", ")} (preference = how Chandra wants things done, environment = this machine and its tools, lesson = techniques and gotchas that apply across projects).
 ${project}
 
@@ -167,7 +168,8 @@ async function runChunk(deps: Deps, sd: string, reg: Reg, cite: string, c: Chunk
   const run = join(sd, "runs", randomBytes(6).toString("hex"));
   try {
     const gLive = globalWiki(deps.home);
-    const pLive = reg.projectRoot && existsSync(projectWiki(reg.projectRoot)) ? projectWiki(reg.projectRoot) : null;
+    // every git project gets a project wiki; the live dir is only created once a page is written
+    const pLive = reg.projectRoot ? projectWiki(reg.projectRoot) : null;
     const pairs: WikiPair[] = [{ staged: join(run, "global"), live: gLive, hashes: await stage(gLive, join(run, "global")) }];
     if (pLive) pairs.push({ staged: join(run, "project"), live: pLive, hashes: await stage(pLive, join(run, "project")) });
     const A = reg.projectRoot ? areas(reg.projectRoot) : [];

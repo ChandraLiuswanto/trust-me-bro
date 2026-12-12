@@ -189,17 +189,20 @@ test("validateWiki", async () => {
 test("injectBlock", () => {
   assert.equal(injectBlock(null, "", "/g", null), "");
   assert.equal(injectBlock("  \n", null, "/g", "/p"), "");
-  const b = injectBlock("### lesson\n- [lesson/a](lesson/a.md): a\n", "### gotcha\n- [gotcha/frontend-x](gotcha/frontend-x.md): what\n", "/h/.pi/agent/wiki", "/r/.pi/wiki");
+  const g = "### environment\n- [environment/e](environment/e.md): e\n\n### preference\n- [preference/p](preference/p.md): p\n- [preference/q](preference/q.md): q\n\n### lesson\n- [lesson/a](lesson/a.md): a\n";
+  const b = injectBlock(g, "### gotcha\n- [gotcha/frontend-x](gotcha/frontend-x.md): what\n", "/h/.pi/agent/wiki", "/r/.pi/wiki");
   assert.ok(b.startsWith("## Memory wiki\n"));
-  assert.ok(b.includes("If the user's current message\ncontradicts a page, the message wins."));
-  assert.ok(b.includes("### Global wiki (/h/.pi/agent/wiki/)\n### lesson\n- [lesson/a](/h/.pi/agent/wiki/lesson/a.md): a"));
+  assert.ok(b.includes("The user's current message wins over any page."));
+  assert.ok(b.includes("### Preferences (/h/.pi/agent/wiki/)\n### preference\n- [preference/p](/h/.pi/agent/wiki/preference/p.md): p\n- [preference/q](/h/.pi/agent/wiki/preference/q.md): q\nAlso kept (environment, lesson): read /h/.pi/agent/wiki/index.md"));
+  assert.ok(!b.includes("lesson/a") && !b.includes("environment/e"), "non-preference lines stay out");
   assert.ok(b.includes("### Project wiki (/r/.pi/wiki/)\n### gotcha\n- [gotcha/frontend-x](/r/.pi/wiki/gotcha/frontend-x.md): what"));
   const only = injectBlock(null, "- [f](fact/db-x.md): what", "/g", "/p");
-  assert.ok(!only.includes("### Global wiki"));
-  const big = Array.from({ length: 200 }, (_, i) => `- [lesson/p${i}](lesson/p${i}.md): topic ${i}`).join("\n");
-  const whole = injectBlock(big, null, "/g", null);
+  assert.ok(!only.includes("Preferences") && !only.includes("Also kept"));
+  const big = Array.from({ length: 200 }, (_, i) => `- [preference/p${i}](preference/p${i}.md): topic ${i}`).join("\n");
+  const whole = injectBlock(`### preference\n${big}`, null, "/g", null);
   assert.ok(Buffer.byteLength(big) > INDEX_CAP);
-  assert.ok(whole.includes("- [lesson/p199](/g/lesson/p199.md): topic 199"), "over-cap index injected whole");
+  assert.ok(whole.includes("- [preference/p199](/g/preference/p199.md): topic 199"), "over-cap preferences injected whole");
+  assert.ok(!whole.includes("Also kept"));
 });
 
 test("writeAtomic leaves no tmp file", async () => {

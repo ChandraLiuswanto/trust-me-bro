@@ -12,7 +12,7 @@ const dir = await realpath(await mkdtemp(join(tmpdir(), "big-brain-ext-")));
 after(() => rm(dir, { recursive: true, force: true }));
 const home = join(dir, "home");
 await mkdir(join(home, ".pi", "agent", "wiki"), { recursive: true });
-await writeFile(join(home, ".pi", "agent", "wiki", "index.md"), "- [x](lesson-x.md) a lesson\n");
+await writeFile(join(home, ".pi", "agent", "wiki", "index.md"), "### preference\n- [x](preference/x.md) a preference\n");
 const realHome = process.env.HOME;
 after(() => (process.env.HOME = realHome));
 beforeEach(() => {
@@ -64,7 +64,7 @@ test("PI_BIG_BRAIN=off registers nothing", async () => {
 
 test("digestible session registers once and spawns on compact and shutdown", async () => {
   const { run, spawns, handlers, ctx } = load();
-  assert.match(await run("hi"), /lesson-x\.md/);
+  assert.match(await run("hi"), /preference\/x\.md/);
   await handlers.before_agent_start({ prompt: "again", systemPromptOptions: { sections: {} } }, ctx);
   assert.equal((await regs()).length, 1);
   assert.deepEqual(spawns, [["--mode", "catchup"]]);

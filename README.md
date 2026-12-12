@@ -115,8 +115,9 @@ Check isolation with `bash tests/host-skills.sh --assert`.
 ### Big brain
 
 A background updater on a cheap model digests your interactive sessions into
-two small markdown wikis. Every session then gets both indexes injected under
-`## Memory wiki` and reads pages on demand. Workers, print-mode runs and the
+two small markdown wikis. Every session gets the global preference lines and the
+full project index injected under `## Memory wiki`; global environment and lesson
+entries stay behind a pointer to `~/.pi/agent/wiki/index.md`. Pages are read on demand. Workers, print-mode runs and the
 updater itself are never digested.
 
 - Layout: one folder per page type (`<type>/<slug>.md`, one level), plus one
@@ -126,7 +127,9 @@ updater itself are never digested.
 - Pages state what is true now, never how it got there (no history).
 - Global wiki: `~/.pi/agent/wiki/`, private, its own git repo, auto-committed.
 - Project wiki: `<main checkout>/.pi/wiki/`, shared through git, never
-  committed by the updater. Opt a repo in with `mkdir .pi/wiki`.
+  committed by the updater. Every git repo has one; the updater creates it with
+  the first project page. Lessons tied to one project's domain, data or stack
+  go here, not in the global wiki.
 - `/big-brain-init [N] [days]` backfills the current project: it registers the
   top N past sessions (default 20) from the last `days` (default 30), ranked by
   your message count, creates `.pi/wiki`, and digests them in the background.

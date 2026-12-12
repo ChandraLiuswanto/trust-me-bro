@@ -194,13 +194,16 @@ export function injectBlock(
   const g = globalIndex?.trim() ? capIndex(globalIndex, globalDir) : "";
   const p = projectIndex?.trim() && projectDir ? capIndex(projectIndex, projectDir) : "";
   if (!g && !p) return "";
+  // only preferences apply to every task; the other global sections stay behind a pointer to keep the prompt small
+  const prefs = g.match(/^### preference\n(?:- .*(?:\n|$))*/m)?.[0].trim() ?? "";
+  const other = g.split(/^### /m).slice(1).map((s) => s.split("\n")[0].trim()).filter((t) => t !== "preference");
   return [
     "## Memory wiki",
-    "Notes kept from your past sessions with this user. Each index line is a page path and what it covers.",
-    "Before you start a task, check the summaries below. Read every page whose summary covers the task (how the user",
-    "wants something done, this machine, this project) with the read tool, then follow it. If the user's current message",
-    "contradicts a page, the message wins.",
-    ...(g ? [`### Global wiki (${globalDir}/)`, g] : []),
+    "Notes from past sessions with this user. Read a page with the read tool when its summary clearly matches the task. The user's current message wins over any page.",
+    ...(prefs ? [`### Preferences (${globalDir}/)`, prefs] : []),
+    ...(other.length
+      ? [`Also kept (${other.join(", ")}): read ${globalDir}/index.md when the task touches this machine, its tools (Orca, pi, models, DNS, packages) or a cross-project technique (git worktrees, browser tests, data checks).`]
+      : []),
     ...(p ? [`### Project wiki (${projectDir}/)`, p] : []),
   ].join("\n");
 }
