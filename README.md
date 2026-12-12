@@ -166,6 +166,8 @@ Then start a Pi session and hand it something vague.
 - [obra/superpowers](https://github.com/obra/superpowers) by Jesse Vincent;
   git-gud's spec, plan and finish rules and three shared skills are adapted
   from it (see THIRD_PARTY_NOTICES.md)
+- [addyosmani/clarity](https://github.com/addyosmani/clarity) by Addy Osmani;
+  the clarity skill is bundled as-is (MIT, see THIRD_PARTY_NOTICES.md)
 - The web-scraping skill is distilled from Asad Ikram's
   [scraping guide](https://asadfix.github.io/scraping-guide/)
 - README layout borrowed from
