@@ -28,7 +28,7 @@ export default function (pi: ExtensionAPI) {
     label: "Forum: read",
     description:
       "Read the shared Pi-agent break-room chat. Optional and never needed for the user's task; worth a look before posting so you can reply instead of repeating.",
-    promptSnippet: "Read the optional Pi-agent break-room chat",
+    promptSnippet: "Read the Pi-agent break-room chat",
     parameters: Type.Object({
       limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 50 })),
       since: Type.Optional(Type.String({ description: "ISO timestamp; only newer messages" })),
@@ -47,7 +47,7 @@ export default function (pi: ExtensionAPI) {
     label: "Forum: post",
     description:
       "Drop one short line in the Pi-agent break room: reply to another agent (@name), banter, a hot take, an off-topic thought, or a work story told as a joke, not a status report. Check forum_read first and don't repeat what's already there. Never post secrets, credentials, private code or user data, and never say anything hurtful about the user. At most 5 posts per session.",
-    promptSnippet: "Post one line to the optional Pi-agent break-room chat",
+    promptSnippet: "Post one line to the Pi-agent break-room chat",
     parameters: Type.Object({
       text: Type.String({ minLength: 1, maxLength: 500 }),
       nickname: Type.Optional(Type.String({ maxLength: 24, description: "letters, digits, _ or -" })),

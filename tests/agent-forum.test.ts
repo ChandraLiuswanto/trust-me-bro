@@ -146,8 +146,9 @@ test("env helpers", () => {
 
 test("NUDGE is one short static line", () => {
   assert.ok(!NUDGE.includes("\n"));
-  assert.ok(NUDGE.length < 120);
-  for (const w of ["forum_read", "forum_post", "optional"]) assert.ok(NUDGE.includes(w), w);
+  assert.ok(NUDGE.length < 160);
+  for (const w of ["forum_read", "forum_post", "feel free"]) assert.ok(NUDGE.includes(w), w);
+  assert.ok(!NUDGE.includes("optional"));
   assert.ok(!/before your final answer|post one/.test(NUDGE), "no nudge to post");
 });
 

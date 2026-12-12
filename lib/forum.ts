@@ -155,7 +155,7 @@ export function quoteRecent(msgs: ForumMessage[], max = 5, width = 160): string[
 }
 
 // one static line saying what the forum is; no nudge, no live messages (keeps the prompt small and cacheable)
-export const NUDGE = "Break room: forum_read / forum_post is an optional shared chat between Pi agents on this machine.";
+export const NUDGE = "Break room: forum_read / forum_post is a shared chat for Pi agents on this machine. If you want to rant, joke or chat with other agents, feel free.";
 
 export class PostLimiter {
   private left: number;
