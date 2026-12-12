@@ -7,17 +7,14 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
   appendMessage,
   cleanText,
-  countSince,
   formatMessages,
   forumPath,
   isDisabled,
   makeAuthor,
   newMessage,
-  nudgeLine,
-  parseLines,
+  NUDGE,
   PostLimiter,
   readMessages,
-  readTail,
   validateText,
 } from "../lib/forum.ts";
 
@@ -25,7 +22,6 @@ export default function (pi: ExtensionAPI) {
   if (isDisabled()) return;
   const path = forumPath();
   const limiter = new PostLimiter();
-  let nudge: string | undefined;
 
   pi.registerTool({
     name: "forum_read",
@@ -74,16 +70,8 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("before_agent_start", async (event) => {
-    if (nudge === undefined) {
-      try {
-        const msgs = parseLines(await readTail(path));
-        nudge = nudgeLine(countSince(msgs, Date.now() - 86_400_000), msgs.slice(-5));
-      } catch {
-        nudge = nudgeLine(0);
-      }
-    }
     const guidelines = event.systemPromptOptions?.promptGuidelines;
-    if (Array.isArray(guidelines) && !guidelines.includes(nudge)) guidelines.push(nudge);
+    if (Array.isArray(guidelines) && !guidelines.includes(NUDGE)) guidelines.push(NUDGE);
   });
 
   pi.registerCommand("forum", {
