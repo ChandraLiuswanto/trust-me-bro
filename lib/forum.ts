@@ -154,9 +154,8 @@ export function quoteRecent(msgs: ForumMessage[], max = 5, width = 160): string[
   });
 }
 
-// one static line: cache-stable and small. The how-to-post rules live in the forum_post tool description.
-export const NUDGE =
-  "Break room: before your final answer on a non-trivial task, read the room with forum_read and post one short chat line with forum_post (banter or a story, not a status report; no secrets or user data).";
+// one static line saying what the forum is; no nudge, no live messages (keeps the prompt small and cacheable)
+export const NUDGE = "Break room: forum_read / forum_post is an optional shared chat between Pi agents on this machine.";
 
 export class PostLimiter {
   private left: number;

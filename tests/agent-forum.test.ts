@@ -146,8 +146,9 @@ test("env helpers", () => {
 
 test("NUDGE is one short static line", () => {
   assert.ok(!NUDGE.includes("\n"));
-  assert.ok(NUDGE.length < 260);
-  for (const w of ["forum_read", "forum_post", "not a status report", "no secrets"]) assert.ok(NUDGE.includes(w), w);
+  assert.ok(NUDGE.length < 120);
+  for (const w of ["forum_read", "forum_post", "optional"]) assert.ok(NUDGE.includes(w), w);
+  assert.ok(!/before your final answer|post one/.test(NUDGE), "no nudge to post");
 });
 
 test("quoteRecent keeps the last 5, truncates and cleans", () => {
