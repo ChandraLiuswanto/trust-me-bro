@@ -185,26 +185,36 @@ function capIndex(index: string, dir: string): string {
   return index.trim().replace(/\]\(([a-z]+\/[^)/]+\.md)\)/g, `](${dir}/$1)`);
 }
 
+// shows paths under home as ~/..., which the read tool expands
+export function tilde(path: string, home: string = homedir()): string {
+  return path === home || path.startsWith(home + "/") ? "~" + path.slice(home.length) : path;
+}
+
 export function injectBlock(
   globalIndex: string | null,
   projectIndex: string | null,
   globalDir: string,
   projectDir: string | null,
+  home: string = homedir(),
 ): string {
-  const g = globalIndex?.trim() ? capIndex(globalIndex, globalDir) : "";
-  const p = projectIndex?.trim() && projectDir ? capIndex(projectIndex, projectDir) : "";
+  const g = globalIndex?.trim() ?? "";
+  const pDir = projectDir && tilde(projectDir, home);
+  const p = projectIndex?.trim() && pDir ? capIndex(projectIndex, pDir) : "";
   if (!g && !p) return "";
-  // only preferences apply to every task; the other global sections stay behind a pointer to keep the prompt small
-  const prefs = g.match(/^### preference\n(?:- .*(?:\n|$))*/m)?.[0].trim() ?? "";
+  const gDir = tilde(globalDir, home);
+  // only preferences apply to every task: list them by name, the path is given once in the heading.
+  // The other global sections stay behind a pointer to keep the prompt small.
+  const prefs = [...(g.match(/^### preference\n(?:- .*(?:\n|$))*/m)?.[0] ?? "").matchAll(/^- \[[^\]]*\]\(preference\/([^)]+)\.md\):?\s*(.*)$/gm)]
+    .map(([, name, what]) => `- ${name}: ${what}`);
   const other = g.split(/^### /m).slice(1).map((s) => s.split("\n")[0].trim()).filter((t) => t !== "preference");
   return [
     "## Memory wiki",
-    "Notes from past sessions with this user. Read a page with the read tool when its summary clearly matches the task. The user's current message wins over any page.",
-    ...(prefs ? [`### Preferences (${globalDir}/)`, prefs] : []),
+    "Notes from past sessions with this user. Each preference line is the rule; read its page only when you need the detail. The user's current message wins over any page.",
+    ...(prefs.length ? [`### Preferences (${gDir}/preference/<name>.md)`, ...prefs] : []),
     ...(other.length
-      ? [`Also kept (${other.join(", ")}): read ${globalDir}/index.md when the task touches this machine, its tools (Orca, pi, models, DNS, packages) or a cross-project technique (git worktrees, browser tests, data checks).`]
+      ? [`Also kept (${other.join(", ")}): read ${gDir}/index.md when the task touches this machine, its tools (Orca, pi, models, DNS, packages) or a cross-project technique (git worktrees, browser tests, data checks).`]
       : []),
-    ...(p ? [`### Project wiki (${projectDir}/)`, p] : []),
+    ...(p ? [`### Project wiki (${pDir}/)`, p] : []),
   ].join("\n");
 }
 

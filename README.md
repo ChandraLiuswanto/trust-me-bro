@@ -115,7 +115,7 @@ Check isolation with `bash tests/host-skills.sh --assert`.
 ### Big brain
 
 A background updater on a cheap model digests your interactive sessions into
-two small markdown wikis. Every session gets the global preference lines and the
+two small markdown wikis. Every session gets the global preference rules (one line each, paths shown with ~) and the
 full project index injected under `## Memory wiki`; global environment and lesson
 entries stay behind a pointer to `~/.pi/agent/wiki/index.md`. Pages are read on demand. Workers, print-mode runs and the
 updater itself are never digested.
