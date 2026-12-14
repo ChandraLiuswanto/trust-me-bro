@@ -24,7 +24,7 @@ if [ -z "$skip" ]; then
 fi
 [ -z "$skip" ] && gh label create git-gud --force --description "git-gud final-review finding" >/dev/null 2>&1
 
-redact() { sed -E 's/(ghp_|github_pat_|gho_|sk-|xox[bp]-)[A-Za-z0-9_-]{8,}/[redacted]/g; s/AKIA[0-9A-Z]{12,}/[redacted]/g; s/-----BEGIN [A-Z ]*PRIVATE KEY-----/[redacted]/g'; }
+redact() { sed -E 's/(^|[^A-Za-z0-9_-])(ghp_|github_pat_|gho_|sk-|xox[bp]-)[A-Za-z0-9_-]{8,}/\1[redacted]/g; s/AKIA[0-9A-Z]{12,}/[redacted]/g; s/-----BEGIN [A-Z ]*PRIVATE KEY-----.*/[redacted]/'; }
 
 existing=$(bd list -l "$L" -l gg-finding --all -n 0 --json) || { echo "bd list failed"; exit 2; }
 while IFS=$'\t' read -r -u 3 sev loc text note || [ -n "${sev:-}" ]; do

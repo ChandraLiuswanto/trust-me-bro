@@ -95,6 +95,13 @@ def test_redacts_secrets(d, repo, gh, tmp_path):
 
 
 @D
+def test_redact_keeps_words(d, repo, gh, tmp_path):
+    go(d, repo, tsv(tmp_path, "Minor\ta:1\tthe task-scheduler leaks; key sk-abcdefghijkl\n"))
+    body = list(gh.state()["issues"].values())[0]["body"]
+    assert "task-scheduler" in body and "sk-abc" not in body
+
+
+@D
 def test_note_in_body(d, repo, gh, tmp_path):
     go(d, repo, tsv(tmp_path, "Minor\ta:1\tx\tjudged invalid: X\n"))
     body = list(gh.state()["issues"].values())[0]["body"]
