@@ -34,7 +34,7 @@ When you initialize `update_plan` after approval, start each step's goal with th
 - The spec's `Status:` line and `## Status History` stay current at every transition (section 1).
 - Workers: Pi on `fedora/` models only, via `worker-start --agent pi --model fedora/<m> --effort <e>` (Orca owns and releases them). Never `terminal create` + `worker-start --terminal`: those workers are never released and linger as dead `retained`/`unverifiable` entries.
 - Never replace a worker without a confirmed `worker-stop`; silence is not a stopReason; never poll. Reviewers are never replaced.
-- Every bead carries this run's unique label; never `bd init` on an error other than "No active beads workspace found"; done means every labelled bead is `closed` (`bd list -l "$L" --all -n 0 --json`).
+- Every bead carries this run's unique label; never `bd init` on an error other than "No active beads workspace found"; done means every labelled bead is `closed` (`bd list -l "$L" --exclude-label gg-finding --all -n 0 --json`), not counting `gg-finding` follow-ups.
 - One plan review, one final review, at most one re-review. Minor fixes after it: at most 3, ≤20 lines each, ≤60 total.
 - Never push, merge or choose integration for the user.
 
@@ -115,6 +115,6 @@ Before presenting integration options, run `orca orchestration worker-list --jso
 
 Before the summary, set the spec status to `Done` and commit it in P.
 
-Give a concise summary of commits, tests and results, review outcomes/rounds, unresolved findings and blockers. Mention relevant routing substitutions or limitations. No fixed report template is required; do not hide failures behind a success summary.
+Give a concise summary of commits, tests and results, review outcomes/rounds, unresolved findings (each `<bead-id> -> <issue URL>`, from `final-review.md` **Unresolved Findings**) and blockers. Any session can reconcile finding beads with their GitHub issues by running `scripts/sync-findings.sh <checkout>` from this skill's directory. Mention relevant routing substitutions or limitations. No fixed report template is required; do not hide failures behind a success summary.
 
 Read `finish.md`: verify tests, detect the environment and confirm the base branch. Present its four options (merge + cleanup + push / PR + cleanup / start the app in this worktree and edit / keep the worktree), then **STOP and wait for the user's choice**. Execute only the chosen option; selecting merge or PR authorizes its push and cleanup. Follow `finish.md` for PR cleanup: preserve unmerged branches. Spec approval and “no further gates” authorize implementation, not merging, touching the base branch or choosing integration for the user.

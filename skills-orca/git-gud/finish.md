@@ -29,6 +29,14 @@ git symbolic-ref -q HEAD   # fails on a detached HEAD
 
 Use `main` and `origin/main` unless the user explicitly named another target. Confirm the target checkout and origin URL before proceeding. If the target is missing or conflicts with the pipeline's recorded base, ask rather than guessing. Substitute the confirmed target in the menu and commands below.
 
+## Before the Menu: Findings
+
+Run these in P, in order, every time before the menu is shown (all three are safe to repeat), with `<skill dir>` the directory holding this file:
+
+1. `<skill dir>/scripts/sync-findings.sh <P>`: closes the GitHub issue of every closed `gg-finding` bead and the bead of every closed issue, across all runs. Report the lines it prints.
+2. For each bead under the spec's `## Resolves` whose finding the final review and re-review did not report again: `bd close <id> --reason "Fixed in <commit> (<run label>)"`, then `gh issue close <url> --comment "Fixed in <commit> on <branch>, git-gud run <label>."`, with `<commit>` the commit that fixed it. Skip the `gh` call when the bead has no issue URL. A finding still reported stays open in both; say so.
+3. File this run's unresolved findings as `final-review.md` **Unresolved Findings** describes, and list each `<bead-id> -> <issue URL>` in the summary.
+
 ## 4. Present the Menu
 
 Use `ask_user` to present these four choices:

@@ -33,7 +33,7 @@ When you initialize `update_plan` after approval, start each step's goal with th
 - Nothing is created before the exact `lgtm`/`LGTM` reply (section 1).
 - Workers: Pi on `fedora/` models only, via codemode `tools.mcp__paseo__create_agent({ provider: "pi/fedora/<m>", workspaceId: <pipeline>, settings: { thinkingOptionId: "<e>" }, … })`. Never a `claude/*` provider, a bare model ID or a `profile` argument.
 - Never replace a worker without `cancel_agent` plus a `get_agent_status` that shows it is not running; silence is not an `errored` notification; never poll. Reviewers are never replaced.
-- Every bead carries this run's unique label; never `bd init` on an error other than "No active beads workspace found"; done means every labelled bead is `closed` (`bd list -l "$L" --all -n 0 --json`).
+- Every bead carries this run's unique label; never `bd init` on an error other than "No active beads workspace found"; done means every labelled bead is `closed` (`bd list -l "$L" --exclude-label gg-finding --all -n 0 --json`), not counting `gg-finding` follow-ups.
 - One plan review, one final review, at most one re-review. Minor fixes after it: at most 3, ≤20 lines each, ≤60 total.
 - Never push, merge or choose integration for the user.
 
@@ -90,6 +90,6 @@ Before presenting integration options, archive every helper agent in the roster 
 
 **Cleanup after integration** (when the user asks): close only finished beads, by explicit ID; leave open or blocked ones open. Archive the helper agents and the pipeline workspace (`archive_workspace`), never your own agent or the user's workspace. Then delete the merged local `gg/<topic>` branch with `git -C <source checkout> branch -d gg/<topic>` (and `git worktree prune` if the worktree entry remains). `-d` refuses unmerged work: if it refuses, keep the branch and tell the user; never use `-D`. A remote branch is deleted only on the user's explicit request.
 
-Give a concise summary of commits, tests and results, review outcomes/rounds, unresolved findings and blockers. Mention relevant routing substitutions or limitations. No fixed report template is required; do not hide failures behind a success summary.
+Give a concise summary of commits, tests and results, review outcomes/rounds, unresolved findings (each `<bead-id> -> <issue URL>`, from `final-review.md` **Unresolved Findings**) and blockers. Any session can reconcile finding beads with their GitHub issues by running `scripts/sync-findings.sh <checkout>` from this skill's directory. Mention relevant routing substitutions or limitations. No fixed report template is required; do not hide failures behind a success summary.
 
 Read `finish.md`: verify tests, detect the environment and confirm the base branch. Present its four options (merge + cleanup + push / PR + cleanup / start the app in this worktree and edit / keep the worktree), then **STOP and wait for the user's choice**. Execute only the chosen option; selecting merge or PR authorizes its push and cleanup. Follow `finish.md` for PR cleanup: preserve unmerged branches. Spec approval and “no further gates” authorize implementation, not merging, touching the base branch or choosing integration for the user.

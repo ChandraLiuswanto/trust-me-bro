@@ -30,5 +30,5 @@ Before making a claim:
 
 ## In git-gud
 
-- Before you say all beads in the run are done, run `bd list -l "$L" --all -n 0 --json` with the run label in `L`. Check that it returns the run's beads and that every bead is `closed`.
+- Before you say all beads in the run are done, run `bd list -l "$L" --exclude-label gg-finding --all -n 0 --json` with the run label in `L`. Check that it returns the run's beads and that every bead is `closed`. `gg-finding` beads are open follow-ups and do not count.
 - Run the project's full suite before showing the integration menu. If it fails, report the failure and stop without showing the menu.
