@@ -12,7 +12,7 @@ Before you reply, ask: what do I know about what they want, and why? If the requ
 
 Read what the user pointed at (a spec, a plan, files, earlier conversation) and the code it connects to. Keep reading until you can explain how the relevant parts work today and what the change would touch. Never ask what the project or the conversation already answers, and never reopen what the user already decided.
 
-Then run `bd list -l gg-finding --status open -n 0 --json` in the project: these are findings earlier runs left unfixed. If the request touches one (same files or behaviour), tell the user. When it is in scope, list it in the spec under `## Resolves` as `<bead-id> <issue URL> — <finding>`; its fix is a requirement with its own test.
+Then run `bd list -l gg-finding --status open -n 0 --json` in the project: these are findings earlier runs left unfixed. "No active beads workspace found" means there are none; never run `bd init` at this stage. If the request touches one (same files or behaviour), tell the user. When it is in scope, list it in the spec under `## Resolves` as `<bead-id> <issue URL> — <finding>`; its fix is a requirement with its own test.
 
 ## The First Message
 
