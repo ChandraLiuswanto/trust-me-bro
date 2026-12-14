@@ -104,3 +104,4 @@ The exact wording and placement inside each file, the helper script if one is cl
 - 2026-12-14 14:46 WIB: Revised: close findings' beads and issues when solved, in this run or a later session
 - 2026-12-14 14:46 WIB: Waiting approval
 - 2026-12-14 14:46 WIB: Approved
+- 2026-12-14 15:35 WIB: Done. Merged to main; findings filed as #50-#53.
