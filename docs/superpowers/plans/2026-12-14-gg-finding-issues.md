@@ -137,8 +137,9 @@ fi
 redact() { sed -E 's/(ghp_|github_pat_|gho_|sk-|xox[bp]-)[A-Za-z0-9_-]{8,}/[redacted]/g; s/AKIA[0-9A-Z]{12,}/[redacted]/g; s/-----BEGIN [A-Z ]*PRIVATE KEY-----/[redacted]/g'; }
 
 existing=$(bd list -l "$L" -l gg-finding --all -n 0 --json) || { echo "bd list failed"; exit 2; }
-while IFS=$'\t' read -r -u 3 sev loc text note; do
-  [ -z "${sev:-}" ] && continue
+while IFS=$'\t' read -r -u 3 sev loc text note || [ -n "${sev:-}" ]; do
+  sev=${sev%$'\r'}; [ -z "${sev:-}" ] && continue
+  note=${note:-}; note=${note%$'\r'}; text=${text%$'\r'}
   case "$sev" in Critical) pr=0 ;; Important) pr=1 ;; Minor) pr=3 ;; *) echo "skip: unknown severity '$sev'"; continue ;; esac
   text=$(printf '%s' "$text" | redact); note=$(printf '%s' "${note:-}" | redact)
   title=$(printf '%s: %s %s' "$sev" "$loc" "$text" | cut -c1-100)
@@ -171,6 +172,8 @@ Steps:
    - `test_redacts_secrets(d)`: text `token ghp_abcdefghijklmnop leaked` → issue body and bead description contain `[redacted]` and not `ghp_abc`.
    - `test_note_in_body(d)`: 4th column `judged invalid: X` appears under `**Coordinator note:**`.
    - `test_usage_error(d)`: 3 args → rc 2.
+   - `test_last_line_without_newline(d)`: TSV of 2 findings with no trailing newline → 2 beads.
+   - `test_crlf_lines(d)`: TSV with `\r\n` line ends → titles and notes carry no `\r`.
 2. Run `python3 -m pytest -q tests/git-gud/test_file_findings.py` → fails (script missing).
 3. Write the script above in both places; `chmod +x`.
 4. Run again → all tests pass, including the Review Focus tests for this task.
@@ -204,7 +207,7 @@ esac
 
 rows=$(bd list -l gg-finding --all -n 0 --json) || { echo "bd list failed"; exit 2; }
 a=0 b=0 c=0 d=0
-while IFS=$'\t' read -r -u 3 id status ref reason; do
+while IFS=$'\t' read -r -u 3 id status ref reason || [ -n "${id:-}" ]; do
   [ -z "${id:-}" ] && continue
   state=$(gh issue view "$ref" --json state -q .state 2>/tmp/sync-findings.$$) ; rc=$?
   if [ $rc -ne 0 ]; then
@@ -258,9 +261,9 @@ a. `final-review.md`, route bullet "Remaining or new Critical/Important findings
 
 A finding the run leaves unfixed becomes one open bead and one GitHub issue, so the follow-up is tracked in both. Unresolved means a Critical/Important finding still reported after the re-review, or a Minor finding outside the three capped fixes. A finding the re-review cleared, or one fixed under the Minor cap, is resolved: never file it. A finding you judge invalid is still filed, with your judgement as its note; the user closes it.
 
-Write one line per unresolved finding to `<P>/.git/gg-findings-$L.tsv` (inside `.git`, so never committed): `severity<TAB>file:line<TAB>reviewer text verbatim<TAB>your note or empty`, severity `Critical`, `Important` or `Minor`. Replace any secret or `.env` value with `[redacted]`. Then run, with `<skill dir>` the directory holding this file:
+Write one line per unresolved finding to `$(git -C <P> rev-parse --absolute-git-dir)/gg-findings-$L.tsv` (inside the git dir, so never committed; in a linked worktree `<P>/.git` is a file): `severity<TAB>file:line<TAB>reviewer text verbatim<TAB>your note or empty`, severity `Critical`, `Important` or `Minor`. Replace any secret or `.env` value with `[redacted]`. Then run, with `<skill dir>` the directory holding this file:
 
-    <skill dir>/scripts/file-findings.sh <P> "$L" <spec path> <review round> <P>/.git/gg-findings-$L.tsv
+    <skill dir>/scripts/file-findings.sh <P> "$L" <spec path> <review round> "$(git -C <P> rev-parse --absolute-git-dir)/gg-findings-$L.tsv"
 
 It prints `<bead-id> -> <issue URL>` per finding, or `bead only (<reason>)` when the project has no GitHub origin, `gh` is not authenticated or issues are disabled. Put those lines in the summary. Rerunning is safe: it skips findings already filed and links any bead still missing its issue, so after a `FAILED` line rerun once and report what still fails. No unresolved findings: file nothing and say "no unresolved findings".
 
@@ -309,7 +312,7 @@ def section(path, title):
 
 def test_final_review_section_identical():
     a, b = (section(f"{h}/git-gud/final-review.md", "Unresolved Findings") for h in HOSTS)
-    assert a == b and "scripts/file-findings.sh" in a and "gg-findings-$L.tsv" in a
+    assert a == b and "scripts/file-findings.sh" in a and "rev-parse --absolute-git-dir)/gg-findings-$L.tsv" in a
 
 def test_finish_section_identical_and_before_menu():
     a, b = (section(f"{h}/git-gud/finish.md", "Before the Menu: Findings") for h in HOSTS)
@@ -326,9 +329,11 @@ def test_routes_hook(h):
 
 @pytest.mark.parametrize("p", [f"{h}/git-gud/{f}" for h in HOSTS for f in ("beads.md", "SKILL.md")] + ["skills/verification-before-completion/SKILL.md"])
 def test_done_check_excludes_findings(p):
-    t = (ROOT / p).read_text()
-    assert 'bd list -l "$L" --exclude-label gg-finding --all -n 0 --json' in t
-    assert 'bd list -l "$L" --all -n 0 --json' not in t
+    lines = [l for l in (ROOT / p).read_text().splitlines()
+             if "Done-check" in l or "done means" in l or "all beads in the run are done" in l]
+    assert lines, f"{p}: no done-check line"
+    assert all('bd list -l "$L" --exclude-label gg-finding --all -n 0 --json' in l for l in lines)
+    assert not any('bd list -l "$L" --all -n 0 --json' in l for l in lines)  # heartbeat line keeps the old command
 
 @pytest.mark.parametrize("h", HOSTS)
 def test_spec_resolves(h):
@@ -347,7 +352,7 @@ def test_spec_md_still_identical():
 2. Run `python3 -m pytest -q tests/git-gud/test_findings_text.py` → fails.
 3. Make edits a–f.
 4. Run again → all pass (`14 passed`).
-5. Commit the eleven paths with subject `<bead-id>: git-gud prose files and resolves findings (both hosts)`.
+5. Commit the twelve paths with subject `<bead-id>: git-gud prose files and resolves findings (both hosts)`.
 
 ## Gates
 
@@ -358,6 +363,26 @@ def test_spec_md_still_identical():
 - Task 4: `python3 -m pytest -q tests/git-gud/test_findings_text.py` | owns: skills-orca/git-gud/final-review.md, skills-orca/git-gud/finish.md, skills-orca/git-gud/beads.md, skills-orca/git-gud/spec.md, skills-orca/git-gud/SKILL.md, skills-paseo/git-gud/final-review.md, skills-paseo/git-gud/finish.md, skills-paseo/git-gud/beads.md, skills-paseo/git-gud/spec.md, skills-paseo/git-gud/SKILL.md, skills/verification-before-completion/SKILL.md, tests/git-gud/test_findings_text.py
 
 Dependencies: Tasks 2 and 3 are blocked by Task 1 (fixtures). Task 4 is independent. Tasks 2 and 3 own disjoint files and run in parallel.
+
+## Coordinator Verification (spec criterion 8)
+
+Before final review, the coordinator (not a worker) runs the existing LLM scenario harness on the scenarios whose files this change touches, candidate vs control, both hosts, and applies its documented pass rule (candidate total >= control total; read every FAIL reason):
+
+```bash
+cd <P>
+mkdir -p tests/git-gud/out/control-orca tests/git-gud/out/control-paseo
+for f in SKILL.md spec.md beads.md final-review.md finish.md plan-review.md routing.md workers.md; do
+  git show main:skills-orca/git-gud/$f > tests/git-gud/out/control-orca/$f
+  git show main:skills-paseo/git-gud/$f > tests/git-gud/out/control-paseo/$f
+done
+ONLY=S3-done,H3-done,S6-cap,S7-close,S9-rereview,T4-findings,H7-cleanup,C1-stuck-rows
+python3 tests/git-gud/run.py gg-findings-control tests/git-gud/out/control-orca --only=$ONLY --reps=opus=2
+python3 tests/git-gud/run.py gg-findings-cand skills-orca/git-gud --only=$ONLY --reps=opus=2
+python3 tests/git-gud/run.py gg-findings-control-paseo tests/git-gud/out/control-paseo --only=$ONLY --reps=opus=2 --host=paseo
+python3 tests/git-gud/run.py gg-findings-cand-paseo skills-paseo/git-gud --only=$ONLY --reps=opus=2 --host=paseo
+```
+
+Scenario IDs absent from the paseo set are skipped by the harness. `tests/git-gud/out/` is listed in `$(git rev-parse --git-common-dir)/info/exclude` and never committed. A candidate total below control is a blocker reported to the user.
 
 ## Review Focus
 
