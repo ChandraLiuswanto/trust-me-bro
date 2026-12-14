@@ -19,6 +19,13 @@ Write a separate implementation plan, saved to `docs/superpowers/plans/YYYY-MM-D
 
 Each task follows TDD in 2–5 minute steps: write the failing test, run it and see it fail, write the minimal code, run it and see it pass, commit. Steps carry real code and exact commands with expected output. No placeholders: no "TBD", "add error handling", "similar to Task N" or a step that says what to do without showing how.
 
+**`## Gates`:** declared test commands, copied into worker prompts and run by `scripts/check-bead.sh`.
+
+- `full:` one command for the whole suite, e.g. `cd backend && uv run pytest -q`.
+- One row per task: `Task N: <targeted pytest command> | owns: <comma-separated paths from the file map>`. The command must select that task's tests (file paths or `-k`), never the whole suite, and must run with `-q` or default output so pytest prints its summary line.
+
+A task without a gate row is a plan gap. Non-Python work names its own command, which must print a pytest-style `N passed` summary or be reported as a tests-that-only-read gap.
+
 **`## Review Focus`:** the likeliest failure inputs that tests do not cover yet (empty input, boundaries, malformed data, concurrency, partial failure). Each one gets a test added to the task that owns that code.
 
 **Self-review**, fixed inline before the reviewer runs:
@@ -28,6 +35,7 @@ Each task follows TDD in 2–5 minute steps: write the failing test, run it and 
 3. **Name and type consistency:** names, signatures and types match across tasks and their Interfaces.
 4. **Review Focus coverage:** each listed input has a test in its owning task.
 5. **Proportion:** the plan's size fits the work; cut steps nobody needs.
+6. **Gates:** every task has a targeted gate row whose `owns:` list matches its file map rows; run each command once with `--collect-only -q` and fix any that collect zero tests (new test files count once the task creates them).
 
 No execution-approach handoff: git-gud always continues to beads.
 
@@ -52,6 +60,8 @@ You are a plan document reviewer. Verify this plan is complete and ready for imp
 Completeness (TODOs, placeholders, missing steps) · Spec Alignment (covers every
 requirement, no scope creep) · Task Decomposition (clear boundaries, actionable
 steps) · Buildability (could an engineer follow this without getting stuck?) ·
+Gates (every task has a targeted pytest command that selects its own tests,
+and an owns: list matching the file map) ·
 Blast Radius (spot-check the changed symbols: a caller, consumer or contract the
 plan's Blast Radius section misses, or an "unaffected" claim without evidence,
 is an Issue)

@@ -10,7 +10,7 @@ Read when Orca escalates with a stopReason, when a worker seems stuck or gone, o
 2. `git -C <P> status --short`: commit or keep that lane's work; never discard it.
 3. Retry with `worker-start --task <task_id> --retry-of <id>` (repeat `--worktree`, `--agent pi`, `--model` and `--effort`; `--retry-of` does not inherit placement). Record the old and new dispatch IDs in the roster.
 
-**Only Orca escalations carrying a stopReason start this ladder.** Silence, elapsed time, an unchanged screen, "no progress after the nudge" or an impatient user never do: inspect with `worker-show`/`worker-read`, tell the user what you see, end the turn and let Orca wake you. Never poll (`check --wait` loops, sleep loops). If the user explicitly orders a silent worker stopped, that order is the trigger; record it.
+**Only Orca escalations carrying a stopReason start this ladder.** Silence, elapsed time, an unchanged screen, "no progress after the nudge" or an impatient user never do: inspect with `worker-show`/`worker-read`, tell the user what you see, end the turn and let Orca wake you. Never poll (`check --wait` loops, sleep loops); the one exception is the `git-gud-heartbeat` process from `beads.md`, which wakes you for a read-only status check and never starts this ladder. If the user explicitly orders a silent worker stopped, that order is the trigger; record it.
 
 First stopReason escalation from a worker: `worker-show`, then ONE nudge with `send --to dispatch:<id>`. A second new stopReason on the same dispatch runs the three steps above. A third stopReason, a failed retry or Orca's retry breaker goes to the user; never start a third worker. Reviewers get one nudge only and are never replaced.
 

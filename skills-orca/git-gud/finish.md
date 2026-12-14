@@ -4,7 +4,16 @@ Read at stage 5, after final review passes. Integration is the user's decision: 
 
 ## 1. Verify Tests
 
-Run the project's full test suite on the tree you are about to integrate. If it fails, report the failures and stop. No menu until the suite is green.
+Run the plan's `full:` gate on the tree you are about to integrate. It is green when pytest exits 0, or when every failing test ID is on `<P>/.git/gg-base-red-$L.txt`; report base-red tests separately as pre-existing. Zero tests collected or no pytest summary line is a failure. If it fails, report the failures and stop. No menu until the gate is green.
+
+Then check scope:
+
+```bash
+git -C <P> status --porcelain          # must be empty: nothing left uncommitted
+git -C <P> diff --name-only $BASE..HEAD # every path must be in the plan's file map or an already reported FINDING
+```
+
+A dirty tree is a failure: commit it under its bead or report it. A changed path in neither list goes in the final report as an unplanned change.
 
 ## 2. Detect the Environment
 
