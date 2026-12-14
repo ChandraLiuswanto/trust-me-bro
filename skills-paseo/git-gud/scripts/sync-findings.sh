@@ -15,16 +15,17 @@ esac
 [ -z "$skip" ] && ! gh auth status >/dev/null 2>&1 && skip="gh not authenticated"
 [ -n "$skip" ] && { echo "sync-findings: skipped ($skip)"; exit 0; }
 
+err=$(mktemp); trap 'rm -f "$err"' EXIT
 rows=$(bd list -l gg-finding --all -n 0 --json) || { echo "bd list failed"; exit 2; }
 a=0 b=0 c=0 d=0
 while IFS=$'\t' read -r -u 3 id status ref reason || [ -n "${id:-}" ]; do
   [ -z "${id:-}" ] && continue
-  state=$(gh issue view "$ref" --json state -q .state 2>/tmp/sync-findings.$$) ; rc=$?
+  state=$(gh issue view "$ref" --json state -q .state 2>"$err") ; rc=$?
   if [ $rc -ne 0 ]; then
-    if grep -qiE 'could not resolve|not found' /tmp/sync-findings.$$; then
+    if grep -qiE 'could not resolve|not found' "$err"; then
       echo "$id: issue $ref not found on GitHub; bead left as is"; d=$((d+1))
     else
-      echo "$id: gh error for $ref: $(head -1 /tmp/sync-findings.$$)"
+      echo "$id: gh error for $ref: $(head -1 "$err")"
     fi
     continue
   fi
@@ -36,6 +37,5 @@ while IFS=$'\t' read -r -u 3 id status ref reason || [ -n "${id:-}" ]; do
     c=$((c+1))
   fi
 done 3< <(jq -r '.[] | select((.external_ref // "") | test("github\\.com/.+/issues/[0-9]+$")) | [.id, .status, .external_ref, (.close_reason // "")] | @tsv' <<<"$rows")
-rm -f /tmp/sync-findings.$$
 echo "sync-findings: $a issues closed, $b beads closed, $c in sync, $d not found"
 exit 0
